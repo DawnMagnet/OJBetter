@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codeforces Better! Modern (DawnMagnet)
 // @namespace    https://github.com/DawnMagnet/OJBetter
-// @version      1.88.1.1
+// @version      1.88.1.2
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -21735,77 +21735,439 @@ function cfModernMenu() {
   }
 }
 
+// BEGIN embedded Codeforces theme (generated)
+const cfModernThemeCSS = `
+
+/* shadcn/ui Neutral semantic palette and component recipes, adapted to native DOM.
+   Reference: https://ui.shadcn.com/docs/theming */
+html.cfm {
+  color-scheme: light;
+  --background: #fff;
+  --foreground: #0a0a0a;
+  --card: #fff;
+  --card-foreground: #0a0a0a;
+  --popover: #fff;
+  --popover-foreground: #0a0a0a;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #626262;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --destructive: #b42318;
+  --border: #e5e5e5;
+  --input: #dedede;
+  --ring: #737373;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f5f5f5;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #737373;
+  --radius: .625rem;
+  --radius-sm: calc(var(--radius) * .6);
+  --radius-md: calc(var(--radius) * .8);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --cfm-link: #244db4;
+  --cfm-success: #15663c;
+  --cfm-success-bg: #eef8f1;
+  --cfm-error-bg: #fff1ef;
+  --cfm-warning: #885017;
+  --cfm-warning-bg: #fff6e9;
+  --cfm-shadow: 0 1px 2px #0000000c;
+  --cfm-popover-shadow: 0 12px 36px #0002, 0 2px 8px #0001;
+  --cfm-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cfm-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+html.cfm[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
+  --primary: #e5e5e5;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #262626;
+  --muted-foreground: #ababab;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --destructive: #ff978e;
+  --border: #ffffff22;
+  --input: #ffffff35;
+  --ring: #a3a3a3;
+  --sidebar: #171717;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #e5e5e5;
+  --sidebar-primary-foreground: #171717;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #ffffff22;
+  --sidebar-ring: #a3a3a3;
+  --cfm-link: #aac6ff;
+  --cfm-success: #8ed8a8;
+  --cfm-success-bg: #16291c;
+  --cfm-error-bg: #371d1d;
+  --cfm-warning: #ffd29a;
+  --cfm-warning-bg: #382816;
+  --cfm-shadow: 0 1px 2px #0004;
+  --cfm-popover-shadow: 0 12px 36px #0009;
+  /* Keep legacy script/host dark overrides in the same palette, including !important rules. */
+  --ojb-color-bg-primary: var(--background);
+  --ojb-color-bg-secondary: var(--muted);
+  --ojb-color-bg-disabled: var(--secondary);
+  --ojb-color-border-primary: var(--border);
+  --ojb-color-border-disabled: var(--border);
+  --ojb-color-text-primary: var(--foreground);
+  --ojb-color-text-secondary: var(--muted-foreground);
+  --ojb-color-text-tertiary: var(--muted-foreground);
+  --ojb-color-text-highlight: var(--foreground);
+  --ojb-color-text-link: var(--cfm-link);
+  --ojb-color-text-success: var(--cfm-success);
+  --ojb-shadow-standard: var(--cfm-shadow);
+  --ojb-shadow-menu-modal: var(--cfm-popover-shadow);
+  --ojb-text-shadow-icon: none;
+}
+
+/* Shell, menubar, tabs and link treatments. Keep original anchors and site shortcuts. */
+html.cfm body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--cfm-font);
+}
+.cfm #page { box-sizing: border-box; width: auto; max-width: 1440px; margin-inline: auto; padding-inline: clamp(14px, 3vw, 48px); }
+.cfm #header { box-sizing: border-box; min-height: 52px; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.cfm #header :is(.lang-chooser,.login-form) { color: var(--muted-foreground); }
+.cfm #header a:not([class*="user-"]):hover { text-underline-offset: .22em; }
+.cfm #body > :is(#sidebar,#pageContent) { box-sizing: border-box; min-width: 0; }
+.cfm #body { margin-top: 16px; }
+.cfm .menu-box {
+  box-sizing: border-box; margin-block: 10px 20px; padding: 5px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--cfm-shadow); background: var(--card);
+}
+.cfm .menu-box .menu-list { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+.cfm :is(.menu-box,.second-level-menu) li { border: 0; border-radius: var(--radius-md); background: none; }
+.cfm .menu-box .menu-list li a, .cfm .second-level-menu-list li a {
+  display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; box-sizing: border-box;
+  padding: .25rem .625rem; border-radius: var(--radius-md); font: 500 .8125rem/1.2 var(--cfm-font);
+  text-transform: none; letter-spacing: normal; text-decoration: none;
+}
+.cfm :is(.menu-box,.second-level-menu) li a:hover { background: var(--accent); color: var(--accent-foreground); }
+.cfm .menu-box .menu-list li.current a, .cfm .menu-box .menu-list a[aria-current="page"] {
+  color: var(--primary-foreground) !important; background: var(--primary);
+}
+.cfm .second-level-menu { margin-block: 0 14px; border-bottom: 1px solid var(--border); }
+.cfm .second-level-menu-list { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.cfm .second-level-menu-list :is(li.current,li.selectedLava) a { color: var(--foreground) !important; background: var(--secondary); font-weight: 650; }
+.cfm .second-level-menu-list li.backLava { background: none; pointer-events: none; }
+.cfm #pageContent a:not([class*="user-"],.cfm-chip,.cfm-open,.cfm-close,.cfm-copy), .cfm #sidebar a:not([class*="user-"]) { text-underline-offset: .2em; }
+.cfm #footer { padding-block: 18px; margin-top: 28px; border-top: 1px solid var(--border); color: var(--muted-foreground); }
+
+/* Card, Sidebar, and article typography for contests, profiles, blogs and comments. */
+.cfm :is(.roundbox,.sidebox,.topic,.comment-table,.problem-statement,.cfm-statement) {
+  border: 1px solid var(--border); border-radius: var(--radius-xl);
+  background: var(--card); color: var(--card-foreground); box-shadow: var(--cfm-shadow);
+}
+.cfm #sidebar :is(.roundbox,.sidebox) { margin-bottom: 14px; background: var(--sidebar); border-color: var(--sidebar-border); color: var(--sidebar-foreground); }
+.cfm #sidebar :is(.roundbox,.sidebox) .caption { padding: .875rem 1rem; border-bottom: 1px solid var(--sidebar-border); font-weight: 650; }
+.cfm :is(.roundbox,.sidebox,.datatable) > :is(.title,.caption) { background: transparent; color: var(--foreground); }
+.cfm #sidebar .rtable :is(th,td) { border-color: var(--sidebar-border); padding: .45rem .65rem; }
+.cfm .sidebar-menu li { border-radius: var(--radius-md); }
+.cfm .sidebar-menu ul li:is(:hover,.active) { background: var(--sidebar-accent) !important; color: var(--sidebar-accent-foreground); }
+.cfm .sidebar-menu li.active a:not([class*="user-"]) { color: var(--foreground); font-weight: 650; }
+.cfm .topic { margin-block: 0 18px; }
+.cfm .topic .title, .cfm .ttypography :is(h1,h2,h3), .cfm .cfm-statement .title, .cfm .problem-statement .title {
+  font-family: var(--cfm-font); font-weight: 650; line-height: 1.23; letter-spacing: -.022em;
+}
+.cfm .topic .title { font-size: clamp(1.25rem,2.6vw,1.75rem); }
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) { font: 400 .9375rem/1.7 var(--cfm-font); }
+.cfm :is(.problem-statement,.cfm-statement) {
+  box-sizing: border-box; max-width: 100%; padding: clamp(14px,3.5vw,36px); overflow-wrap: anywhere;
+}
+.cfm :is(.problem-statement,.cfm-statement) .header { margin-bottom: 1.35rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.cfm :is(.problem-statement,.cfm-statement) .title { font-size: clamp(1.45rem,3vw,2.25rem); }
+.cfm :is(.problem-statement,.cfm-statement) :is(.time-limit,.memory-limit,.input-file,.output-file) { color: var(--muted-foreground); font-size: .8125rem; }
+.cfm :is(.problem-statement,.cfm-statement) .section-title { font-weight: 650; font-size: 1rem; margin-block: 1.15em .35em; }
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) img { max-width: 100%; height: auto; }
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) blockquote {
+  margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 2px solid var(--border); color: var(--muted-foreground);
+}
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) pre, .cfm :is(.source-popup,.test-for-popup) pre {
+  box-sizing: border-box; max-width: 100%; max-height: 65vh; overflow: auto; overflow-wrap: normal; white-space: pre;
+  padding: .75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--muted); color: var(--foreground); font: .8125rem/1.6 var(--cfm-mono); tab-size: 4;
+}
+.cfm :is(.problem-statement,.cfm-statement) .sample-tests :is(.input,.output) { margin-bottom: .875rem; border-color: var(--border); }
+.cfm :is(.problem-statement,.cfm-statement) .sample-tests :is(.input,.output) > .title {
+  font: 600 .8125rem/1.5 var(--cfm-font); letter-spacing: 0; color: var(--muted-foreground); border-color: var(--border);
+}
+.cfm .spoiler-content { contain: layout style; border-color: var(--border); }
+.cfm .comments .comment-table { margin-block: .35rem; }
+.cfm .comments :is(.info,.time) { color: var(--muted-foreground); }
+
+/* Data Table and Badge. Color verdicts through their semantic classes; leave rank and
+   problem-state markers intact, including colors provided inline by Codeforces. */
+.cfm .datatable {
+  box-sizing: border-box; max-width: 100%; overflow-x: auto; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--card); box-shadow: var(--cfm-shadow);
+}
+.cfm .datatable table { width: 100%; border-spacing: 0; border-collapse: collapse; font: .8125rem/1.4 var(--cfm-font); }
+.cfm .datatable :is(td,th), .cfm .ttypography .bordertable :is(th,td) { padding: .6rem .75rem; border-color: var(--border) !important; }
+.cfm .datatable th, .cfm .ttypography .bordertable th { background: var(--muted) !important; color: var(--foreground); font-weight: 600; }
+.cfm .datatable tr:not(:has(> .accepted-problem,.rejected-problem)) > td:not([style],[class*="cell-accepted"],[class*="cell-rejected"]) { transition: background-color 120ms ease; }
+.cfm .datatable tr:not(.highlighted-row,.highlighted):hover > td:not([style],[class*="accepted"],[class*="rejected"],[class*="rank"]) {
+  background: var(--accent);
+}
+.cfm .datatable :is(.lt,.rt,.lb,.rb,.ilt,.irt,.ilb,.irb) { background: none; }
+.cfm .pagination :is(a,span.active) {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.8rem; min-height: 1.8rem;
+  border-radius: var(--radius-sm); text-decoration: none;
+}
+.cfm .pagination a:hover { background: var(--accent); }
+.cfm .pagination :is(span.active,a[aria-current="page"]) { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+.cfm :is(.verdict-accepted,.verdict-rejected,.verdict-failed,.verdict-challenged,.verdict-waiting,.tag-box) {
+  display: inline-block; padding: .125rem .45rem; border: 1px solid var(--border);
+  border-radius: 999px; font-size: .75rem; line-height: 1.3; font-weight: 600;
+}
+.cfm .verdict-accepted { color: var(--cfm-success) !important; background: var(--cfm-success-bg); }
+.cfm :is(.verdict-rejected,.verdict-failed,.verdict-challenged) { color: var(--destructive) !important; background: var(--cfm-error-bg); }
+.cfm .verdict-waiting { color: var(--cfm-warning) !important; background: var(--cfm-warning-bg); }
+.cfm .tag-box { color: var(--muted-foreground); background: var(--secondary); }
+
+/* Native controls behind Input, Select, Button and Dialog visual variants. */
+.cfm :is(#page,#facebox,.OJBetter_setting_menu,.OJBetter_modal,.cfm-command)
+  :is(input:not([type]),input[type="text"],input[type="search"],input[type="number"],input[type="email"],input[type="password"],input[type="url"],textarea,select):not(.monaco-editor *, .ace_editor *) {
+  box-sizing: border-box; min-height: 2rem; max-width: 100%; padding: .375rem .6rem;
+  border: 1px solid var(--input) !important; border-radius: var(--radius-md);
+  background: var(--background); color: var(--foreground); box-shadow: var(--cfm-shadow); font: inherit;
+}
+.cfm input[type="file"] { max-width: 100%; }
+.cfm :is(input,textarea)::placeholder { color: var(--muted-foreground); }
+.cfm input:is([type="checkbox"],[type="radio"]) { accent-color: var(--primary); }
+.cfm :is(#page,#facebox,.OJBetter_modal,.OJBetter_setting_menu,.cfm-command)
+  :is(button:not([role="switch"]),input[type="submit"],input[type="button"],input[type="reset"]):not(.monaco-editor *, .ace_editor *),
+.cfm :is(.ojb_btn,.cfm-chip,.cfm-open,.cfm-close,.cfm-copy,.cfm-command-trigger) {
+  box-sizing: border-box; min-height: 2rem; padding: .3rem .7rem; border: 1px solid var(--border);
+  border-radius: var(--radius-md); background: var(--background); color: var(--foreground);
+  font: 500 .8125rem/1.25 var(--cfm-font); text-shadow: none; box-shadow: var(--cfm-shadow); cursor: pointer;
+}
+.cfm :is(#page,#facebox,.OJBetter_modal,.OJBetter_setting_menu,.cfm-command)
+  :is(button:not([role="switch"]),input[type="submit"],input[type="button"],input[type="reset"]):not(.monaco-editor *, .ace_editor *):hover:not(:disabled),
+.cfm :is(.ojb_btn,.cfm-chip,.cfm-close,.cfm-copy,.cfm-command-trigger):hover { background: var(--accent) !important; color: var(--accent-foreground) !important; }
+.cfm :is(#page,#facebox,.OJBetter_modal,.OJBetter_setting_menu,.cfm-command) :is(input[type="submit"],button[type="submit"],#SubmitButton):not(.monaco-editor *, .ace_editor *),
+.cfm :is(.cfm-chip[aria-current],.cfm-controls .cfm-open) { background: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary); }
+.cfm :is(button,input,select,textarea):disabled { opacity: .56; cursor: not-allowed; }
+.cfm :is(a,button,input,select,textarea,[tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ring) !important; outline-offset: 2px;
+}
+.cfm :is(.OJBetter_modal,.OJBetter_setting_menu,#facebox .popup .content,.cfm-command) {
+  box-sizing: border-box; border: 1px solid var(--border); border-radius: var(--radius-xl);
+  background: var(--popover); color: var(--popover-foreground); box-shadow: var(--cfm-popover-shadow);
+}
+.cfm :is(dialog.OJBetter_modal,dialog.OJBetter_setting_menu,.cfm-command)::backdrop { background: #0007; }
+.cfm .OJBetter_setting_menu { max-width: calc(100vw - 2rem); }
+.cfm :is(.OJBetter_setting_list,.OJBetter_setting_sidebar,.OJBetter_setting_content) { border-color: var(--border); }
+.cfm .OJBetter_setting_sidebar li a.active { color: var(--accent-foreground) !important; background: var(--accent) !important; }
+.cfm :is(.OJBetter_statusBar,.alert,.alert_info,.alert_warn,.alert_tip) {
+  border-color: var(--border); border-radius: var(--radius); box-shadow: var(--cfm-shadow);
+}
+
+/* Command panel uses the browser's dialog focus trap and Escape, with local links only. */
+.cfm #header .cfm-command-trigger { display: inline-flex; align-items: center; gap: .6rem; margin: .25rem 0 .25rem .65rem; }
+.cfm .cfm-command { width: min(34rem,calc(100vw - 2rem)); padding: 0; max-height: min(70vh,34rem); }
+.cfm .cfm-command form { margin: 0; padding: .9rem; border-bottom: 1px solid var(--border); }
+.cfm .cfm-command form label { display: block; font-size: .9rem; font-weight: 650; margin-bottom: .5rem; }
+.cfm .cfm-command input[type="search"] { width: 100%; }
+.cfm .cfm-command-list { padding: .45rem; overflow: auto; }
+.cfm .cfm-command-list a { display: block; padding: .55rem .65rem; border-radius: var(--radius-md); color: var(--foreground) !important; text-decoration: none; }
+.cfm .cfm-command-list a:is(:hover,:focus-visible,.cfm-command-active) { background: var(--accent); color: var(--accent-foreground); }
+.cfm .cfm-command-empty, .cfm-command-help { padding: .55rem .65rem; color: var(--muted-foreground); font-size: .8125rem; }
+.cfm .cfm-command kbd, .cfm-command-trigger kbd { font: .72rem var(--cfm-mono); color: var(--muted-foreground); background: var(--muted); border: 1px solid var(--border); border-radius: .25rem; padding: .12rem .3rem; }
+.cfm :is(.cfm-toolbar,.cfm-controls) { background: var(--card); border-color: var(--border); color: var(--foreground); box-shadow: var(--cfm-shadow); }
+.cfm .cfm-status { color: var(--muted-foreground); }
+.cfm .cfm-reader-heading:focus { outline: none; }
+.cfm .cfm-error { border-color: var(--destructive); background: var(--cfm-error-bg); }
+
+.cfm .cfm-statement .sample-tests :is(.input,.output) > .title {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0;
+}
+.cfm .cfm-statement .sample-tests pre { margin-block: .375rem 0; }
+.cfm .cfm-command-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .5rem; padding: .45rem .65rem; border-top: 1px solid var(--border);
+}
+@media (min-width: 800px) {
+  .cfm .cfm-statement .sample-tests:has(> .input + .output),
+  .cfm .cfm-statement .sample-test:has(> .input + .output) {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .625rem 1rem;
+  }
+  .cfm .cfm-statement :is(.sample-tests,.sample-test) > :not(.input,.output) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 800px) {
+  .cfm #page, html.cfm body, .cfm #body { min-width: 0; }
+  .cfm #page { padding-inline: .75rem; }
+  .cfm #header { display: flow-root; height: auto; }
+  .cfm #header img { max-width: min(46vw, 220px); height: auto; }
+  .cfm #header .cfm-command-trigger { margin-inline: 0; }
+  .cfm #body:has(> #pageContent):has(> #sidebar) { display: flex; flex-direction: column; }
+  .cfm #body > .menu-box { order: -2; }
+  .cfm #body > #pageContent { order: -1; }
+  .cfm #sidebar { float: none; width: 100%; margin: .875rem 0; }
+  .cfm #pageContent { margin-inline: 0 !important; }
+  .cfm .menu-list-container, .cfm .datatable { max-width: 100%; overflow-x: auto; }
+  .cfm .cfm-toolbar { align-items: flex-start; }
+  .cfm .cfm-controls h2 { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfm :is(.datatable,.cfm-toolbar,.cfm-reader,.cfm-command) * { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+`;
+// END embedded Codeforces theme (generated)
+
 function cfModernStyle() {
   if (GM_getValue("cfModernStyle", true) === false) return;
   document.documentElement.classList.add("cfm");
-  GM_addStyle(String.raw`
-    html.cfm {
-      --cfm-bg:#f2f5fb; --cfm-panel:#fff; --cfm-code:#f1f5fc; --cfm-ink:#18243a;
-      --cfm-muted:#485875; --cfm-line:#d7e1f0; --cfm-accent:#234dbb; --cfm-active:#e7efff;
-      --cfm-shadow:0 10px 30px #203d7010;
+  GM_addStyle(cfModernThemeCSS);
+}
+
+
+function cfModernCommand() {
+  if (!document.documentElement.classList.contains("cfm")) return;
+  const header = document.getElementById("header");
+  if (!header || header.querySelector(".cfm-command-trigger")) return;
+  const dialog = document.createElement("dialog");
+  if (typeof dialog.showModal !== "function") return;
+  const cn = String(OJBetter.localization.scriptLang ?? "").startsWith("zh");
+  const t = (zh,en) => cn ? zh : en;
+  const el = (tag, css, text) => {
+    const node = document.createElement(tag);
+    node.className = css;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const trigger = el("button","cfm-command-trigger",t("快速导航","Quick navigation"));
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  trigger.type = "button";
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.append(el("kbd","",mac ? "⌘ K" : "Ctrl K"));
+  dialog.className = "cfm-command";
+  dialog.setAttribute("aria-label",t("快速导航","Quick navigation"));
+  const form = el("form","");
+  const label = el("label","",t("跳转到页面或题目","Go to a page or problem"));
+  const search = el("input","");
+  search.type = "search";
+  search.id = "cfm-command-search";
+  search.placeholder = t("搜索可用的导航链接…","Search the available links…");
+  search.autocomplete = "off";
+  label.htmlFor = search.id;
+  form.append(label,search);
+  const list = el("nav","cfm-command-list");
+  list.setAttribute("aria-label", t("导航结果","Navigation results"));
+  const footer = el("div","cfm-command-footer");
+  const hint = el("span","cfm-command-help",t("↑ ↓ 选择 · Enter 打开 · Esc 关闭","↑ ↓ Select · Enter Open · Esc Close"));
+  const close = el("button","cfm-close",t("关闭","Close"));
+  close.type = "button";
+  footer.append(hint,close);
+  dialog.append(form,list,footer);
+  header.append(trigger);
+  document.body.append(dialog);
+  let results = [];
+  let source = [];
+  let returnFocus;
+
+  // Include navigation URLs shown on the page, never account or action links.
+  const allowed = /^\/(?:|contests|gyms?|problemset(?:\/problems|\/problem\/\d+\/[a-z0-9]+)?|groups?|ratings?(?:\/[^/]+)?|blogs?|top|edu|calendar|apiHelp|(?:contest|gym)\/\d+(?:\/(?:problem\/[a-z0-9]+|standings|status|my))?)\/?$/i;
+  function collect() {
+    const options = new Map();
+    for (const link of document.querySelectorAll(".cfm-toolbar .cfm-chip[href], .menu-box a[href], .second-level-menu a[href]")) {
+      const name = link.textContent.trim();
+      const url = new URL(link.href, location.href);
+      if (!name || url.origin !== location.origin || url.username || url.password || !allowed.test(url.pathname)) continue;
+      if ([...url.searchParams.keys()].some(key => key !== "locale" && key !== "page")) continue;
+      const quick = link.classList.contains("cfm-chip");
+      if (!options.has(url.href) || quick) {
+        options.set(url.href, { link, url, title: quick && link.title !== name ? name + " · " + link.title : name, quick });
+      }
     }
-    html.cfm[data-theme="dark"] {
-      --cfm-bg:#101827; --cfm-panel:#182338; --cfm-code:#111b2c; --cfm-ink:#e8eefb;
-      --cfm-muted:#b0bfda; --cfm-line:#354664; --cfm-accent:#a9c6ff; --cfm-active:#253b64;
-      --cfm-shadow:0 10px 30px #0003;
+    return [...options.values()];
+  }
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    list.replaceChildren();
+    results = source.filter(item => {
+      const haystack = (item.title + " " + item.url.pathname).toLowerCase();
+      const tokens = haystack.split(/[^\p{L}\p{N}]+/u);
+      return terms.every(term => /^[a-z0-9]$/i.test(term) ? tokens.includes(term) : haystack.includes(term));
+    }).slice(0, 12).map(item => {
+      const a = el("a","",item.title);
+      a.href = item.url.href;
+      a.addEventListener("click", event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        dialog.close();
+        if (item.quick && item.link.isConnected) {
+          event.preventDefault();
+          item.link.click();
+        }
+      });
+      list.append(a);
+      return a;
+    });
+    if (!results.length) {
+      const empty = el("div","cfm-command-empty",t("没有匹配的导航链接","No matching navigation links"));
+      empty.setAttribute("role","status");
+      list.append(empty);
     }
-    .cfm body {background:var(--cfm-bg); color:var(--cfm-ink); font-family:system-ui,sans-serif}
-    .cfm #page {max-width:1440px; width:auto; margin-inline:auto; padding-inline:clamp(10px,2.5vw,34px)}
-    .cfm #header {margin-block:12px 8px}
-    .cfm #header .lang-chooser {font-size:.95em}
-    .cfm .menu-box, .cfm .roundbox, .cfm .OJBetter_setting_menu {
-      background:var(--cfm-panel); border:1px solid var(--cfm-line); border-radius:14px;
-    }
-    .cfm .menu-box {box-shadow:var(--cfm-shadow); padding:5px 10px}
-    .cfm .menu-list-container .menu-list li, .cfm .second-level-menu li {
-      border-radius:8px;
-    }
-    .cfm .menu-list li.current, .cfm .second-level-menu li.current {
-      background:var(--cfm-active); border-color:var(--cfm-accent);
-    }
-    .cfm .menu-list li.current a, .cfm .second-level-menu li.current a {color:var(--cfm-accent)}
-    .cfm .datatable table {background:var(--cfm-panel); border-color:var(--cfm-line)}
-    .cfm .datatable td, .cfm .datatable th {border-color:var(--cfm-line)}
-    .cfm .datatable th {background:var(--cfm-code)}
-    .cfm .datatable tr:hover > td {box-shadow:inset 0 1px var(--cfm-line), inset 0 -1px var(--cfm-line)}
-    .cfm .problem-statement, .cfm .cfm-statement {
-      box-sizing:border-box; max-width:100%; padding:clamp(12px,3vw,32px);
-      background:var(--cfm-panel); border:1px solid var(--cfm-line); border-radius:18px;
-      box-shadow:var(--cfm-shadow); line-height:1.65; overflow-wrap:anywhere;
-      color:var(--cfm-ink); font-family:system-ui,sans-serif; font-size:15px;
-    }
-    .cfm :is(.problem-statement,.cfm-statement) .title {
-      font-size:clamp(1.35rem,2.6vw,2rem); font-weight:750; line-height:1.25;
-    }
-    .cfm :is(.problem-statement,.cfm-statement) .section-title {font-weight:750; margin-block:1em .3em}
-    .cfm :is(.problem-statement,.cfm-statement) pre {
-      max-width:100%; overflow:auto; overflow-wrap:normal;
-      font: .9em/1.55 ui-monospace,Consolas,monospace; padding:12px;
-      background:var(--cfm-code); color:var(--cfm-ink); border:1px solid var(--cfm-line);
-      border-radius:8px; tab-size:4;
-    }
-    .cfm :is(.problem-statement,.cfm-statement) img {max-width:100%; height:auto}
-    .cfm :is(.problem-statement,.cfm-statement) .sample-tests .input,
-    .cfm :is(.problem-statement,.cfm-statement) .sample-tests .output {margin-bottom:10px}
-    .cfm .ojb_btn, .cfm .OJBetter_modal button {border-radius:8px}
-    .cfm :is(a,button,input,select,textarea):focus-visible {
-      outline:2px solid var(--cfm-accent); outline-offset:2px;
-    }
-    .cfm .spoiler-content {contain:layout style}
-    .cfm #footer {color:var(--cfm-muted)}
-    @media (max-width:800px) {
-      .cfm #page {min-width:0}
-      .cfm #header {min-height:45px}
-      .cfm #sidebar {float:none; width:auto; margin:0 0 12px}
-      .cfm #pageContent {margin-inline:0 !important}
-      .cfm .menu-list-container {max-width:100%; overflow-x:auto}
-      .cfm .datatable {max-width:100%; overflow-x:auto}
-      .cfm .cfm-toolbar {align-items:flex-start}
-    }
-    @media (prefers-reduced-motion:reduce) {
-      .cfm :is(.cfm-toolbar,.cfm-reader) * {animation:none!important; transition:none!important}
-    }
-  `);
+  }
+
+  function open() {
+    if (document.querySelector("dialog[open]")) return;
+    returnFocus = document.activeElement;
+    source = collect();
+    search.value = "";
+    render();
+    dialog.showModal();
+    search.focus();
+  }
+  trigger.addEventListener("click",open);
+  close.addEventListener("click",() => dialog.close());
+  dialog.addEventListener("close",() => {
+    if (document.activeElement === document.body || dialog.contains(document.activeElement)) returnFocus?.focus();
+  });
+  search.addEventListener("input",render);
+  form.addEventListener("submit",event => {
+    event.preventDefault();
+    results[0]?.click();
+  });
+  dialog.addEventListener("keydown",event => {
+    if (!["ArrowDown","ArrowUp"].includes(event.key) || !results.length) return;
+    if (event.target !== search && !results.includes(event.target)) return;
+    event.preventDefault();
+    const index = results.indexOf(event.target);
+    if (event.key === "ArrowUp" && index === 0) return search.focus();
+    const next = index < 0 ? (event.key === "ArrowDown" ? 0 : results.length - 1) :
+      Math.min(results.length - 1,index + (event.key === "ArrowDown" ? 1 : -1));
+    results[next]?.focus();
+  });
+  document.addEventListener("keydown",event => {
+    if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.shiftKey ||
+      event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey) ||
+      event.target.closest?.("input,textarea,select,.monaco-editor,.ace_editor,[contenteditable]:not([contenteditable='false'])") ||
+      document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    open();
+  });
 }
 
 function cfModernContestRoute(url) {
@@ -22039,7 +22401,9 @@ function cfModernContestReader() {
     for (const pre of root.querySelectorAll(".sample-tests pre")) {
       const button = make("button", "cfm-copy", l("复制", "Copy"));
       button.type = "button";
-      pre.before(button);
+      const title = pre.parentElement.querySelector(":scope > .title");
+      if (title) title.append(button);
+      else pre.before(button);
       button.addEventListener("click", () => {
         const lines = pre.querySelectorAll(":scope > .test-example-line");
         const lineText = lines.length ? [...lines].map(line => line.textContent).join("\n") :
@@ -22129,23 +22493,23 @@ const cfModernReaderCSS = `
   .cfm-toolbar, .cfm-controls, .cfm-links {display:flex; flex-wrap:wrap; align-items:center; gap:8px}
   .cfm-toolbar, .cfm-controls {
     margin-block:12px; padding:10px 12px; border-radius:12px;
-    color:var(--cfm-ink, #192640); background:var(--cfm-panel,#fff);
-    border:1px solid var(--cfm-line,#d7e1f0); line-height:1.35;
+    color:var(--foreground,#171717); background:var(--card,#fff);
+    border:1px solid var(--border,#e5e5e5); line-height:1.35;
   }
   .cfm-controls h2 {margin:0 auto 0 0; font-size:1.12em}
   .cfm-links {gap:5px}
   .cfm-label {margin-right:4px}
-  .cfm-status {color:var(--cfm-muted,#485875); font-size:.9em; margin-left:auto}
+  .cfm-status {color:var(--muted-foreground,#626262); font-size:.9em; margin-left:auto}
   .cfm-toolbar .cfm-chip, .cfm-open, .cfm-close, .cfm-copy {
     display:inline-flex; align-items:center; justify-content:center;
     min-width:2em; min-height:30px; box-sizing:border-box; padding:4px 8px;
-    border:1px solid var(--cfm-line,#d7e1f0); border-radius:7px; font:inherit;
-    color:var(--cfm-accent,#234dbb); background:var(--cfm-panel,#fff);
+    border:1px solid var(--border,#e5e5e5); border-radius:7px; font:inherit;
+    color:var(--foreground,#171717); background:var(--card,#fff);
     text-decoration:none; cursor:pointer;
   }
   .cfm-toolbar .cfm-chip[aria-current], .cfm-toolbar .cfm-chip:hover,
   .cfm-open:hover, .cfm-close:hover, .cfm-copy:hover {
-    color:var(--cfm-accent,#234dbb); background:var(--cfm-active,#e7efff);
+    color:var(--foreground,#171717); background:var(--accent,#f5f5f5);
     border-color:currentColor;
   }
   .cfm-statement img {max-width:100%; height:auto}
@@ -22153,7 +22517,7 @@ const cfModernReaderCSS = `
   .cfm-statement .sample-tests {margin-top:1.5em}
   .cfm-statement .sample-tests .input, .cfm-statement .sample-tests .output {margin-bottom:1em}
   .cfm-reader[hidden] {display:none!important}
-  .cfm-error {padding:12px; border-left:3px solid var(--cfm-accent,#234dbb)}
+  .cfm-error {padding:12px; border-left:3px solid var(--foreground,#171717)}
 `;
 
 // END Codeforces Modern fork
@@ -22190,6 +22554,7 @@ function initOnDOMReady() {
   ) {
     judgeStatusReplace(); // 评测结果替换
   }
+  cfModernCommand();
   if (!cfModernContestReader() && OJBetter.preference.showSameContestProblems && OJBetter.typeOfPage.is_problem) {
     ShowSameContestProblems();//显示同比赛题目列表
   }

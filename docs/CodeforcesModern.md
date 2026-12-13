@@ -13,7 +13,9 @@
 
 ## 使用方式
 
-- **界面**：导航、表格、侧栏、题面、样例和脚本设置采用统一的色彩、间距和边框。使用原脚本的深浅色设置，窄屏把侧栏移到正文上方。
+- **界面**：以 [shadcn/ui Neutral](https://ui.shadcn.com/docs/theming) 的语义色和圆角体系重绘公共导航、题库、排行榜、评测结果、题面、提交、博客、评论和设置。按 Button、Tabs、Card、Table、Badge、Dialog 等组件定义样式。保留 Codeforces 的用户等级颜色、评测状态、表单和事件。
+- **快速导航**：页头有入口，也可在未编辑代码时按 Ctrl/⌘+K。支持搜索当前页面已有的导航链接和同场题目，使用方向键和 Enter。不会把“提交”或“退出”加入结果；点竞赛题目沿用无刷新速览。
+- **兼容方式**：这是面向 Codeforces 原有 DOM 的 shadcn 样式实现，不引入 React、Radix 或 Tailwind 运行时，不替换原站表单，不新增任何远程字体或样式请求。跟随脚本深浅色设置；窄屏优先放正文，表格可横向滚动。
 - **切题**：从已打开的竞赛或 Gym 题面点 A/B/C 标签。同场题面在单独的只读区域替换，不刷新页面，并支持浏览器后退/前进。Ctrl/Command + 点击仍是普通链接。
 - **写题与提交**：原来的编辑器和草稿不移动、不重建。预览区没有提交控件，点击「打开本题原页 / 提交」才进目标题的完整页面。返回原题则恢复原有编辑器和滚动位置。快速读题时不运行目标页的脚本，也不自动提交。
 - **提速**：单页最多缓存 8 道题的题面（1 分钟有效）。鼠标停留 300 ms 才预取，同一条在途请求可供点击使用；省流或 2G 模式不预取。快速连点时较早请求会取消或被丢弃。样例保留普通代码块，不启动 Monaco；编辑器和可美化的代码块需要时才加载 Monaco。没有新增第三方依赖。
@@ -25,9 +27,11 @@
     npm install --ignore-scripts --no-package-lock
     node --test test/codeforcesModern/index.node.js
 
-用 Chrome 或 Chromium 实跑本地站点模型并生成浅色桌面和深色窄屏截图：
+用 Chrome 或 Chromium 实跑本地站点模型，覆盖浅色桌面题面、深色窄屏题面、题库、提交、博客和命令面板：
 
     # 设置 CHROME_PATH 为 Chrome/Chromium 可执行文件的绝对路径，然后从仓库根目录运行：
     node tools/unit/test/codeforcesModern/browser.cjs
+
+样式源文件是 resources/styles/codeforces-shadcn.css。修改后从仓库根目录运行 node tools/sync-codeforces-theme.cjs；加 --check 检查安装脚本是否同步。
 
 上线前的真人账号核对项：进行中竞赛和 Gym、题面公式与图、不同题面的语言参数、浏览器前进/后退、返回原题后的草稿、目标题完整页面的正常提交入口。测试不要实际提交竞赛代码。
