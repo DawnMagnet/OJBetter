@@ -178,3 +178,25 @@ test("reuses a hover prefetch and suppresses it with Save-Data", async t => {
   await waitFor(() => h.el(".cfm-statement"));
   assert.deepEqual(h.calls,["/contest/42","/contest/42/problem/B"]);
 });
+
+test("workspace aligns the existing search without recreating the form or its state", t => {
+  const h = harness(t, { href:"https://codeforces.com/" });
+  const page = h.el("#page");
+  page.insertAdjacentHTML("afterbegin",
+    '<header id="header"></header><nav class="menu-box"><div class="menu-list-container">' +
+    '<a href="/problemset">Problemset</a><a href="/contests">Contests</a></div>' +
+    '<div class="search"><form action="/search"><input name="q" value="graphs">' +
+    '<input type="hidden" name="locale" value="en"></form></div></nav>');
+  const native = h.el("form[action='/search']");
+  let submitted = false;
+  native.addEventListener("submit", e => { e.preventDefault(); submitted = true; });
+  h.w.eval("cfModernWorkspace(); cfModernWorkspace();");
+  assert.equal(h.el(".cfm-search-slot form"),native);
+  assert.equal(h.w.document.querySelectorAll(".cfm-search-slot").length,1);
+  assert.equal(h.el(".cfm-hero .cfm-primary").pathname,"/problemset");
+  assert.equal(h.w.document.querySelectorAll(".cfm-hero").length,1);
+  assert.equal(h.el("input[name=q]").getAttribute("aria-label"),"Search Codeforces");
+  assert.deepEqual([...new h.w.FormData(native)],[["q","graphs"],["locale","en"]]);
+  native.dispatchEvent(new h.w.Event("submit",{cancelable:true}));
+  assert.equal(submitted,true);
+});
