@@ -35,6 +35,7 @@ const blog = '<div class="topic"><div class="title">Round #42 · Editorial</div>
   '<div class="comments"><article class="comment-table"><div class="info"><a class="user-red" style="color:#e00000" href="/profile/Tester">Tester</a> · today</div><p>Thanks for the explanation.</p></article></div>';
 const longStatement = n => statement(n).replace("<p>Given", '<p style="height:1300px">Given');
 const sidebar = '<aside id="sidebar"><section class="sidebox roundbox"><div class="caption">Contest #42</div><p style="padding-inline:1rem">Practice workspace</p></section></aside>';
+const overflowingSample = '<div class="sample-tests"><div class="input"><pre style="max-height:72px;overflow:scroll">' + ("ABCDEF".repeat(50) + "\n").repeat(36) + "</pre></div></div>";
 const hostStyles = 'body{margin:0;min-width:650px}#page{min-width:650px}#header{padding:18px 0;height:62px}#header strong{font-size:23px}#sidebar{float:right;width:225px}#pageContent{margin-right:250px}' +
   '.menu-list,.second-level-menu-list{list-style:none;margin:0;padding:0}.menu-list li,.second-level-menu-list li{display:inline-block}a{color:inherit}.topic,.comment-table{padding:1rem}';
 const setup = 'window.GM_getValue=(k,v)=>v; window.GM_addStyle=css=>{const s=document.createElement("style");s.textContent=css;document.head.append(s)}; window.GM_setClipboard=s=>document.body.dataset.copied=s; window.unsafeWindow=window; window.OJBetter={typeOfPage:{},localization:{scriptLang:"en"}};';
@@ -47,7 +48,7 @@ const verify = `
   const pass = () => document.body.dataset.passed = "true";
   const hex = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
   document.body.dataset.reportedTheme = hex;
-  if (hex === (dark ? "#161c2d" : "#fcfdff") && $(".cfm-command-trigger")) {
+  if (hex === (dark ? "#191c1e" : "#fff") && $(".cfm-command-trigger")) {
     if (page === "home" && $(".cfm-hero h1") && $(".cfm-hero .cfm-primary").pathname === "/problemset" &&
       $(".cfm-section-heading h2").textContent === "Community feed" && $(".cfm-hero").nextElementSibling.id === "sidebar") pass();
     if (page === "problemset" && getComputedStyle($(".verdict-accepted")).color !== getComputedStyle($(".verdict-rejected")).color &&
@@ -71,7 +72,24 @@ const verify = `
         if (document.activeElement === $(".cfm-command-list a")) pass();
       }
     }
-        if (page === "contest" || page === "landing") {
+        if (page === "overflow") {
+      const sample = $(".sample-tests pre:last-child");
+      const target = $("#forced-scroll pre");
+      const style = getComputedStyle(target);
+      const rows = document.querySelectorAll(".second-level-menu-list li:not(.backLava) a");
+      const bounds = $(".second-level-menu-list").getBoundingClientRect();
+      const navFits = [...rows].every(a => a.getBoundingClientRect().right <= bounds.right + 1);
+      window.scrollTo(0,350);
+      const rail = $(".cfm-toolbar");
+      const railOK = innerWidth > 720 ? Math.round(rail.getBoundingClientRect().top) === 12 : getComputedStyle(rail).position === "static";
+      const exact = target.textContent.trim().length === (300 + 1) * 36 - 1;
+      const wrap = style.overflowX === "visible" && style.whiteSpace === "pre-wrap" &&
+        target.scrollWidth <= target.clientWidth + 1 && target.scrollHeight <= target.clientHeight + 1 && target.clientHeight > 200;
+      if (sample && exact && wrap && railOK && navFits && document.documentElement.scrollWidth <= innerWidth) pass();
+      else document.body.dataset.scrollAudit = JSON.stringify({exact,wrap,railOK,navFits,root:document.documentElement.scrollWidth,view:innerWidth});
+      window.scrollTo(0,0);
+    }
+    if (page === "contest" || page === "landing") {
       const rail = $(".cfm-toolbar");
       const main = $("#pageContent");
       const tabs = $(".second-level-menu-list");
@@ -105,6 +123,7 @@ const verify = `
         $(".cfm-copy").click();
         if (active.textContent.startsWith("B.") && (page === "landing" || $("#draft").value === "original draft") && aligned && unobstructed && scrollbarFree && !document.body.dataset.sticky &&
           document.body.dataset.copied.includes("5 2") && getComputedStyle(page === "landing" ? $(".problems") : $("#draft").parentElement).display === "none" &&
+          getComputedStyle($(".cfm-chip[aria-current]")).backgroundColor === (dark ? "rgb(38, 58, 54)" : "rgb(232, 238, 237)") &&
           !$(".cfm-command").open && performance.getEntriesByType("navigation").length === 1) pass();
       },25);
     }
@@ -120,6 +139,7 @@ const server = http.createServer((req,res)=>{
   const content = {
     contest: tabs+'<form><textarea id="draft">original draft</textarea></form>'+longStatement("A"),
     landing:tabs+listing,
+    overflow:tabs+statement("A").replace("</article>", '<div id="forced-scroll">'+overflowingSample+"</div></article>"),
     home:blog, command: problemset, problemset, submit: submission, blog
   }[page];
   if (!content) return res.writeHead(404).end();
@@ -150,6 +170,8 @@ server.listen(0,"127.0.0.1",async()=>{
     ["contest-light","/contest/42/problem/A","1280,960"],
     ["contest-dark","/contest/42/problem/A?dark=1","500,960"],
     ["landing","/contest/42?panel=landing","1120,830"],
+    ["overflow-desktop","/contest/42/problem/A?panel=overflow","1120,830"],
+    ["overflow-narrow","/contest/42/problem/A?panel=overflow&dark=1","500,830"],
     ["problemset","/problemset?panel=problemset","1200,720"],
     ["submit","/contest/42/submit?panel=submit&dark=1","1200,820"],
     ["blog","/blog/entry/1?panel=blog","1200,720"],
