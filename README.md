@@ -12,6 +12,8 @@ OJBetter 是一个 Tampermonkey 脚本项目，旨在提升你在各个在线评
 
 ## 安装
 
+**DawnMagnet 分支**：[现代界面、无刷新切题与安装方法](docs/CodeforcesModern.md)。下表仍是上游原版。
+
 | 脚本              | 正式版下载                                                   | 测试版下载                                                   |
 | ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | Codeforces Better | [GreasyFork](https://greasyfork.org/zh-CN/scripts/465777-codeforces-better) / [GitHub](https://github.com/beijixiaohu/OJBetter/raw/main/script/release/codeforces-better.user.js) | [GitHub](https://github.com/beijixiaohu/OJBetter/raw/main/script/dev/codeforces-better.user.js) |

@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Codeforces Better!
-// @namespace    https://greasyfork.org/users/747162
-// @version      1.88.1
+// @name         Codeforces Better! Modern (DawnMagnet)
+// @namespace    https://github.com/DawnMagnet/OJBetter
+// @version      1.88.1.2
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -36,6 +36,7 @@
 // @grant        GM_listValues
 // @grant        GM_deleteValue
 // @grant        GM_addStyle
+// @grant        GM_registerMenuCommand
 // @grant        GM_setClipboard
 // @grant        GM_getResourceText
 // @icon         https://aowuucdn.oss-accelerate.aliyuncs.com/codeforces.png
@@ -60,19 +61,17 @@
 // @compatible	 Firefox
 // @compatible	 Edge
 // @incompatible safari
-// @supportURL   https://github.com/beijixiaohu/OJBetter/issues
-// @downloadURL  https://update.greasyfork.org/scripts/465777/Codeforces%20Better%21.user.js
-// @updateURL    https://update.greasyfork.org/scripts/465777/Codeforces%20Better%21.meta.js
-// @name:zh-TW   Codeforces Better!
-// @name:en      Codeforces Better!
-// @name:de      Codeforces Better!
-// @name:fr      Codeforces Better!
-// @name:ko      Codeforces Better!
-// @name:pt      Codeforces Better!
-// @name:ja      Codeforces Better!
-// @name:es      Codeforces Better!
-// @name:it      Codeforces Better!
-// @name:hi      Codeforces Better!
+// @supportURL   https://github.com/DawnMagnet/OJBetter/issues
+// @name:zh-TW   Codeforces Better! Modern (DawnMagnet)
+// @name:en      Codeforces Better! Modern (DawnMagnet)
+// @name:de      Codeforces Better! Modern (DawnMagnet)
+// @name:fr      Codeforces Better! Modern (DawnMagnet)
+// @name:ko      Codeforces Better! Modern (DawnMagnet)
+// @name:pt      Codeforces Better! Modern (DawnMagnet)
+// @name:ja      Codeforces Better! Modern (DawnMagnet)
+// @name:es      Codeforces Better! Modern (DawnMagnet)
+// @name:it      Codeforces Better! Modern (DawnMagnet)
+// @name:hi      Codeforces Better! Modern (DawnMagnet)
 // @description         一个适用于 Codeforces 的 Tampermonkey 脚本，增强功能与界面。
 // @description:zh-TW   一個適用於 Codeforces 的 Tampermonkey 腳本，增強功能與界面。
 // @description:en      A Tampermonkey script for Codeforces that enhances functionality and interface.
@@ -987,11 +986,8 @@ function OJB_observeElement({
  */
 async function initVar() {
   const { hostname, href } = window.location;
-  OJBetter.state.formatName = (() =>
-    OJBetter.state.name
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, ""))();
+  // The fork has a separate install identity but reuses the upstream locale assets.
+  OJBetter.state.formatName = "codeforces-better";
   OJBetter.state.lastAnnounceVer = OJB_getGMValue("lastAnnounceVer", "0");
   OJBetter.state.lastReadAnnounceVer = OJB_getGMValue(
     "lastReadAnnounceVer",
@@ -1783,13 +1779,7 @@ const handleColorSchemeChange = (event) => {
   OJBetter.common.realDarkMode = theme;
 
   const updateMonacoTheme = (theme) => {
-    const intervalId = setInterval(() => {
-      if (OJBetter?.monaco?.editor) {
-        monaco.editor.setTheme(theme);
-        clearInterval(intervalId);
-      }
-    }, 100);
-
+    if (OJBetter.monaco.loaderOnload) monaco.editor.setTheme(theme);
     OJBetter.monaco.beautifyEditor.forEach((editor) => {
       editor.updateOptions({ theme });
     });
@@ -1798,8 +1788,6 @@ const handleColorSchemeChange = (event) => {
   if (event.matches) {
     updateMonacoTheme("vs-dark");
   } else {
-    const originalColor = $(this).data("original-color");
-    $(this).css("background-color", originalColor);
     updateMonacoTheme("vs");
   }
 };
@@ -1815,12 +1803,6 @@ const handleColorSchemeChange = (event) => {
     const htmlElement = document.querySelector("html");
     if (htmlElement) {
       htmlElement.setAttribute("data-theme", "dark");
-      const intervalId = setInterval(() => {
-        if (OJBetter.monaco && OJBetter.monaco.editor) {
-          monaco.editor.setTheme("vs-dark");
-          clearInterval(intervalId);
-        }
-      }, 100);
     } else {
       setTimeout(setDarkTheme, 100);
     }
@@ -2385,12 +2367,13 @@ async function initMonacoEditor() {
  * 美化代码块
  */
 async function beautifyPreBlocksWithMonaco() {
-  if (!(await initMonacoEditor())) return;
+  const precursors = $("pre").not(".sample-tests pre, .cfm-statement pre, .source-code-for-copy");
+  if (precursors.length && await initMonacoEditor()) precursors.each((_, node) => replacePreWithMonaco(node));
 
   // 用于替换 <pre> 标签为 Monaco 编辑器的函数
   function replacePreWithMonaco(preElement) {
     const pre = $(preElement);
-    if (pre.hasClass("source-code-for-copy")) return; // 跳过复制块
+    if (pre.hasClass("source-code-for-copy") || pre.data("ojbModernEditor")) return;
     const code = OJB_getCodeFromPre(pre.get(0));
     if (!code) return;
     const language = OJB_codeLangDetect(code, preElement);
@@ -2413,7 +2396,7 @@ async function beautifyPreBlocksWithMonaco() {
       height: calculateContainerHeight(lineCount),
       width: "100%",
     });
-    pre.hide();
+    pre.data("ojbModernEditor", true).hide();
     pre.after(container);
 
     // 初始化 Monaco 编辑器
@@ -2449,17 +2432,13 @@ async function beautifyPreBlocksWithMonaco() {
       });
     }
   }
-  // 全局替换页面上所有的 <pre> 元素
-  $("pre").each(function () {
-    replacePreWithMonaco(this);
-  });
   // 监听页面上的提交状态页面窗口的 <pre> 元素
   if (OJBetter.typeOfPage.is_statePage || OJBetter.typeOfPage.is_submissions) {
     OJB_observeElement({
       selector: "#facebox",
-      callback: (node) => {
-        // 如果 facebox 中存在 pre 元素，则替换它们
-        const preElements = $(node).find("pre");
+      callback: async (node) => {
+        const preElements = $(node).find("pre").not(".source-code-for-copy");
+        if (!preElements.length || !(await initMonacoEditor()) || !node.isConnected) return;
         preElements.each(function () {
           replacePreWithMonaco(this);
         });
@@ -21732,7 +21711,6 @@ async function loadRequiredFunctions() {
     initI18next(), // i18next初始化
     initButtonFunc(), // 加载按钮相关函数
     initHTML2MarkDown(), // 初始化html2markdown转换器
-    checkScriptVersion(), // 更新检查
     ...(OJBetter.typeOfPage.is_acmsguru ? [acmsguruReblock()] : []), // 为acmsguru题面重新划分div
   ]);
 }
@@ -21740,11 +21718,814 @@ async function loadRequiredFunctions() {
 /**
  * DOM加载后即可执行
  */
+// BEGIN Codeforces Modern fork
+function cfModernMenu() {
+  if (typeof GM_registerMenuCommand !== "function") return;
+  const chinese = String(GM_getValue("scriptL10nLanguage", "zh")).startsWith("zh");
+  for (const [key, zh, en] of [
+    ["cfModernStyle", "现代界面", "Modern theme"],
+    ["cfModernFast", "无刷新切题", "Fast problem reader"],
+  ]) {
+    const enabled = GM_getValue(key, true) !== false;
+    GM_registerMenuCommand(
+      (chinese ? (enabled ? "关闭" : "开启") + zh + "（下次加载生效）" :
+        (enabled ? "Disable " : "Enable ") + en + " (next page load)"),
+      () => GM_setValue(key, !enabled)
+    );
+  }
+}
+
+// BEGIN embedded Codeforces theme (generated)
+const cfModernThemeCSS = `
+
+/* shadcn/ui Neutral semantic palette and component recipes, adapted to native DOM.
+   Reference: https://ui.shadcn.com/docs/theming */
+html.cfm {
+  color-scheme: light;
+  --background: #fff;
+  --foreground: #0a0a0a;
+  --card: #fff;
+  --card-foreground: #0a0a0a;
+  --popover: #fff;
+  --popover-foreground: #0a0a0a;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #626262;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --destructive: #b42318;
+  --border: #e5e5e5;
+  --input: #dedede;
+  --ring: #737373;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f5f5f5;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #737373;
+  --radius: .625rem;
+  --radius-sm: calc(var(--radius) * .6);
+  --radius-md: calc(var(--radius) * .8);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --cfm-link: #244db4;
+  --cfm-success: #15663c;
+  --cfm-success-bg: #eef8f1;
+  --cfm-error-bg: #fff1ef;
+  --cfm-warning: #885017;
+  --cfm-warning-bg: #fff6e9;
+  --cfm-shadow: 0 1px 2px #0000000c;
+  --cfm-popover-shadow: 0 12px 36px #0002, 0 2px 8px #0001;
+  --cfm-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cfm-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+html.cfm[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
+  --primary: #e5e5e5;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #262626;
+  --muted-foreground: #ababab;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --destructive: #ff978e;
+  --border: #ffffff22;
+  --input: #ffffff35;
+  --ring: #a3a3a3;
+  --sidebar: #171717;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #e5e5e5;
+  --sidebar-primary-foreground: #171717;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #ffffff22;
+  --sidebar-ring: #a3a3a3;
+  --cfm-link: #aac6ff;
+  --cfm-success: #8ed8a8;
+  --cfm-success-bg: #16291c;
+  --cfm-error-bg: #371d1d;
+  --cfm-warning: #ffd29a;
+  --cfm-warning-bg: #382816;
+  --cfm-shadow: 0 1px 2px #0004;
+  --cfm-popover-shadow: 0 12px 36px #0009;
+  /* Keep legacy script/host dark overrides in the same palette, including !important rules. */
+  --ojb-color-bg-primary: var(--background);
+  --ojb-color-bg-secondary: var(--muted);
+  --ojb-color-bg-disabled: var(--secondary);
+  --ojb-color-border-primary: var(--border);
+  --ojb-color-border-disabled: var(--border);
+  --ojb-color-text-primary: var(--foreground);
+  --ojb-color-text-secondary: var(--muted-foreground);
+  --ojb-color-text-tertiary: var(--muted-foreground);
+  --ojb-color-text-highlight: var(--foreground);
+  --ojb-color-text-link: var(--cfm-link);
+  --ojb-color-text-success: var(--cfm-success);
+  --ojb-shadow-standard: var(--cfm-shadow);
+  --ojb-shadow-menu-modal: var(--cfm-popover-shadow);
+  --ojb-text-shadow-icon: none;
+}
+
+/* Shell, menubar, tabs and link treatments. Keep original anchors and site shortcuts. */
+html.cfm body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--cfm-font);
+}
+.cfm #page { box-sizing: border-box; width: auto; max-width: 1440px; margin-inline: auto; padding-inline: clamp(14px, 3vw, 48px); }
+.cfm #header { box-sizing: border-box; min-height: 52px; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.cfm #header :is(.lang-chooser,.login-form) { color: var(--muted-foreground); }
+.cfm #header a:not([class*="user-"]):hover { text-underline-offset: .22em; }
+.cfm #body > :is(#sidebar,#pageContent) { box-sizing: border-box; min-width: 0; }
+.cfm #body { margin-top: 16px; }
+.cfm .menu-box {
+  box-sizing: border-box; margin-block: 10px 20px; padding: 5px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--cfm-shadow); background: var(--card);
+}
+.cfm .menu-box .menu-list { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+.cfm :is(.menu-box,.second-level-menu) li { border: 0; border-radius: var(--radius-md); background: none; }
+.cfm .menu-box .menu-list li a, .cfm .second-level-menu-list li a {
+  display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; box-sizing: border-box;
+  padding: .25rem .625rem; border-radius: var(--radius-md); font: 500 .8125rem/1.2 var(--cfm-font);
+  text-transform: none; letter-spacing: normal; text-decoration: none;
+}
+.cfm :is(.menu-box,.second-level-menu) li a:hover { background: var(--accent); color: var(--accent-foreground); }
+.cfm .menu-box .menu-list li.current a, .cfm .menu-box .menu-list a[aria-current="page"] {
+  color: var(--primary-foreground) !important; background: var(--primary);
+}
+.cfm .second-level-menu { margin-block: 0 14px; border-bottom: 1px solid var(--border); }
+.cfm .second-level-menu-list { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.cfm .second-level-menu-list :is(li.current,li.selectedLava) a { color: var(--foreground) !important; background: var(--secondary); font-weight: 650; }
+.cfm .second-level-menu-list li.backLava { background: none; pointer-events: none; }
+.cfm #pageContent a:not([class*="user-"],.cfm-chip,.cfm-open,.cfm-close,.cfm-copy), .cfm #sidebar a:not([class*="user-"]) { text-underline-offset: .2em; }
+.cfm #footer { padding-block: 18px; margin-top: 28px; border-top: 1px solid var(--border); color: var(--muted-foreground); }
+
+/* Card, Sidebar, and article typography for contests, profiles, blogs and comments. */
+.cfm :is(.roundbox,.sidebox,.topic,.comment-table,.problem-statement,.cfm-statement) {
+  border: 1px solid var(--border); border-radius: var(--radius-xl);
+  background: var(--card); color: var(--card-foreground); box-shadow: var(--cfm-shadow);
+}
+.cfm #sidebar :is(.roundbox,.sidebox) { margin-bottom: 14px; background: var(--sidebar); border-color: var(--sidebar-border); color: var(--sidebar-foreground); }
+.cfm #sidebar :is(.roundbox,.sidebox) .caption { padding: .875rem 1rem; border-bottom: 1px solid var(--sidebar-border); font-weight: 650; }
+.cfm :is(.roundbox,.sidebox,.datatable) > :is(.title,.caption) { background: transparent; color: var(--foreground); }
+.cfm #sidebar .rtable :is(th,td) { border-color: var(--sidebar-border); padding: .45rem .65rem; }
+.cfm .sidebar-menu li { border-radius: var(--radius-md); }
+.cfm .sidebar-menu ul li:is(:hover,.active) { background: var(--sidebar-accent) !important; color: var(--sidebar-accent-foreground); }
+.cfm .sidebar-menu li.active a:not([class*="user-"]) { color: var(--foreground); font-weight: 650; }
+.cfm .topic { margin-block: 0 18px; }
+.cfm .topic .title, .cfm .ttypography :is(h1,h2,h3), .cfm .cfm-statement .title, .cfm .problem-statement .title {
+  font-family: var(--cfm-font); font-weight: 650; line-height: 1.23; letter-spacing: -.022em;
+}
+.cfm .topic .title { font-size: clamp(1.25rem,2.6vw,1.75rem); }
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) { font: 400 .9375rem/1.7 var(--cfm-font); }
+.cfm :is(.problem-statement,.cfm-statement) {
+  box-sizing: border-box; max-width: 100%; padding: clamp(14px,3.5vw,36px); overflow-wrap: anywhere;
+}
+.cfm :is(.problem-statement,.cfm-statement) .header { margin-bottom: 1.35rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.cfm :is(.problem-statement,.cfm-statement) .title { font-size: clamp(1.45rem,3vw,2.25rem); }
+.cfm :is(.problem-statement,.cfm-statement) :is(.time-limit,.memory-limit,.input-file,.output-file) { color: var(--muted-foreground); font-size: .8125rem; }
+.cfm :is(.problem-statement,.cfm-statement) .section-title { font-weight: 650; font-size: 1rem; margin-block: 1.15em .35em; }
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) img { max-width: 100%; height: auto; }
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) blockquote {
+  margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 2px solid var(--border); color: var(--muted-foreground);
+}
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) pre, .cfm :is(.source-popup,.test-for-popup) pre {
+  box-sizing: border-box; max-width: 100%; max-height: 65vh; overflow: auto; overflow-wrap: normal; white-space: pre;
+  padding: .75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--muted); color: var(--foreground); font: .8125rem/1.6 var(--cfm-mono); tab-size: 4;
+}
+.cfm :is(.problem-statement,.cfm-statement) .sample-tests :is(.input,.output) { margin-bottom: .875rem; border-color: var(--border); }
+.cfm :is(.problem-statement,.cfm-statement) .sample-tests :is(.input,.output) > .title {
+  font: 600 .8125rem/1.5 var(--cfm-font); letter-spacing: 0; color: var(--muted-foreground); border-color: var(--border);
+}
+.cfm .spoiler-content { contain: layout style; border-color: var(--border); }
+.cfm .comments .comment-table { margin-block: .35rem; }
+.cfm .comments :is(.info,.time) { color: var(--muted-foreground); }
+
+/* Data Table and Badge. Color verdicts through their semantic classes; leave rank and
+   problem-state markers intact, including colors provided inline by Codeforces. */
+.cfm .datatable {
+  box-sizing: border-box; max-width: 100%; overflow-x: auto; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--card); box-shadow: var(--cfm-shadow);
+}
+.cfm .datatable table { width: 100%; border-spacing: 0; border-collapse: collapse; font: .8125rem/1.4 var(--cfm-font); }
+.cfm .datatable :is(td,th), .cfm .ttypography .bordertable :is(th,td) { padding: .6rem .75rem; border-color: var(--border) !important; }
+.cfm .datatable th, .cfm .ttypography .bordertable th { background: var(--muted) !important; color: var(--foreground); font-weight: 600; }
+.cfm .datatable tr:not(:has(> .accepted-problem,.rejected-problem)) > td:not([style],[class*="cell-accepted"],[class*="cell-rejected"]) { transition: background-color 120ms ease; }
+.cfm .datatable tr:not(.highlighted-row,.highlighted):hover > td:not([style],[class*="accepted"],[class*="rejected"],[class*="rank"]) {
+  background: var(--accent);
+}
+.cfm .datatable :is(.lt,.rt,.lb,.rb,.ilt,.irt,.ilb,.irb) { background: none; }
+.cfm .pagination :is(a,span.active) {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.8rem; min-height: 1.8rem;
+  border-radius: var(--radius-sm); text-decoration: none;
+}
+.cfm .pagination a:hover { background: var(--accent); }
+.cfm .pagination :is(span.active,a[aria-current="page"]) { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+.cfm :is(.verdict-accepted,.verdict-rejected,.verdict-failed,.verdict-challenged,.verdict-waiting,.tag-box) {
+  display: inline-block; padding: .125rem .45rem; border: 1px solid var(--border);
+  border-radius: 999px; font-size: .75rem; line-height: 1.3; font-weight: 600;
+}
+.cfm .verdict-accepted { color: var(--cfm-success) !important; background: var(--cfm-success-bg); }
+.cfm :is(.verdict-rejected,.verdict-failed,.verdict-challenged) { color: var(--destructive) !important; background: var(--cfm-error-bg); }
+.cfm .verdict-waiting { color: var(--cfm-warning) !important; background: var(--cfm-warning-bg); }
+.cfm .tag-box { color: var(--muted-foreground); background: var(--secondary); }
+
+/* Native controls behind Input, Select, Button and Dialog visual variants. */
+.cfm :is(#page,#facebox,.OJBetter_setting_menu,.OJBetter_modal,.cfm-command)
+  :is(input:not([type]),input[type="text"],input[type="search"],input[type="number"],input[type="email"],input[type="password"],input[type="url"],textarea,select):not(.monaco-editor *, .ace_editor *) {
+  box-sizing: border-box; min-height: 2rem; max-width: 100%; padding: .375rem .6rem;
+  border: 1px solid var(--input) !important; border-radius: var(--radius-md);
+  background: var(--background); color: var(--foreground); box-shadow: var(--cfm-shadow); font: inherit;
+}
+.cfm input[type="file"] { max-width: 100%; }
+.cfm :is(input,textarea)::placeholder { color: var(--muted-foreground); }
+.cfm input:is([type="checkbox"],[type="radio"]) { accent-color: var(--primary); }
+.cfm :is(#page,#facebox,.OJBetter_modal,.OJBetter_setting_menu,.cfm-command)
+  :is(button:not([role="switch"]),input[type="submit"],input[type="button"],input[type="reset"]):not(.monaco-editor *, .ace_editor *),
+.cfm :is(.ojb_btn,.cfm-chip,.cfm-open,.cfm-close,.cfm-copy,.cfm-command-trigger) {
+  box-sizing: border-box; min-height: 2rem; padding: .3rem .7rem; border: 1px solid var(--border);
+  border-radius: var(--radius-md); background: var(--background); color: var(--foreground);
+  font: 500 .8125rem/1.25 var(--cfm-font); text-shadow: none; box-shadow: var(--cfm-shadow); cursor: pointer;
+}
+.cfm :is(#page,#facebox,.OJBetter_modal,.OJBetter_setting_menu,.cfm-command)
+  :is(button:not([role="switch"]),input[type="submit"],input[type="button"],input[type="reset"]):not(.monaco-editor *, .ace_editor *):hover:not(:disabled),
+.cfm :is(.ojb_btn,.cfm-chip,.cfm-close,.cfm-copy,.cfm-command-trigger):hover { background: var(--accent) !important; color: var(--accent-foreground) !important; }
+.cfm :is(#page,#facebox,.OJBetter_modal,.OJBetter_setting_menu,.cfm-command) :is(input[type="submit"],button[type="submit"],#SubmitButton):not(.monaco-editor *, .ace_editor *),
+.cfm :is(.cfm-chip[aria-current],.cfm-controls .cfm-open) { background: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary); }
+.cfm :is(button,input,select,textarea):disabled { opacity: .56; cursor: not-allowed; }
+.cfm :is(a,button,input,select,textarea,[tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ring) !important; outline-offset: 2px;
+}
+.cfm :is(.OJBetter_modal,.OJBetter_setting_menu,#facebox .popup .content,.cfm-command) {
+  box-sizing: border-box; border: 1px solid var(--border); border-radius: var(--radius-xl);
+  background: var(--popover); color: var(--popover-foreground); box-shadow: var(--cfm-popover-shadow);
+}
+.cfm :is(dialog.OJBetter_modal,dialog.OJBetter_setting_menu,.cfm-command)::backdrop { background: #0007; }
+.cfm .OJBetter_setting_menu { max-width: calc(100vw - 2rem); }
+.cfm :is(.OJBetter_setting_list,.OJBetter_setting_sidebar,.OJBetter_setting_content) { border-color: var(--border); }
+.cfm .OJBetter_setting_sidebar li a.active { color: var(--accent-foreground) !important; background: var(--accent) !important; }
+.cfm :is(.OJBetter_statusBar,.alert,.alert_info,.alert_warn,.alert_tip) {
+  border-color: var(--border); border-radius: var(--radius); box-shadow: var(--cfm-shadow);
+}
+
+/* Command panel uses the browser's dialog focus trap and Escape, with local links only. */
+.cfm #header .cfm-command-trigger { display: inline-flex; align-items: center; gap: .6rem; margin: .25rem 0 .25rem .65rem; }
+.cfm .cfm-command { width: min(34rem,calc(100vw - 2rem)); padding: 0; max-height: min(70vh,34rem); }
+.cfm .cfm-command form { margin: 0; padding: .9rem; border-bottom: 1px solid var(--border); }
+.cfm .cfm-command form label { display: block; font-size: .9rem; font-weight: 650; margin-bottom: .5rem; }
+.cfm .cfm-command input[type="search"] { width: 100%; }
+.cfm .cfm-command-list { padding: .45rem; overflow: auto; }
+.cfm .cfm-command-list a { display: block; padding: .55rem .65rem; border-radius: var(--radius-md); color: var(--foreground) !important; text-decoration: none; }
+.cfm .cfm-command-list a:is(:hover,:focus-visible,.cfm-command-active) { background: var(--accent); color: var(--accent-foreground); }
+.cfm .cfm-command-empty, .cfm-command-help { padding: .55rem .65rem; color: var(--muted-foreground); font-size: .8125rem; }
+.cfm .cfm-command kbd, .cfm-command-trigger kbd { font: .72rem var(--cfm-mono); color: var(--muted-foreground); background: var(--muted); border: 1px solid var(--border); border-radius: .25rem; padding: .12rem .3rem; }
+.cfm :is(.cfm-toolbar,.cfm-controls) { background: var(--card); border-color: var(--border); color: var(--foreground); box-shadow: var(--cfm-shadow); }
+.cfm .cfm-status { color: var(--muted-foreground); }
+.cfm .cfm-reader-heading:focus { outline: none; }
+.cfm .cfm-error { border-color: var(--destructive); background: var(--cfm-error-bg); }
+
+.cfm .cfm-statement .sample-tests :is(.input,.output) > .title {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0;
+}
+.cfm .cfm-statement .sample-tests pre { margin-block: .375rem 0; }
+.cfm .cfm-command-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .5rem; padding: .45rem .65rem; border-top: 1px solid var(--border);
+}
+@media (min-width: 800px) {
+  .cfm .cfm-statement .sample-tests:has(> .input + .output),
+  .cfm .cfm-statement .sample-test:has(> .input + .output) {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .625rem 1rem;
+  }
+  .cfm .cfm-statement :is(.sample-tests,.sample-test) > :not(.input,.output) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 800px) {
+  .cfm #page, html.cfm body, .cfm #body { min-width: 0; }
+  .cfm #page { padding-inline: .75rem; }
+  .cfm #header { display: flow-root; height: auto; }
+  .cfm #header img { max-width: min(46vw, 220px); height: auto; }
+  .cfm #header .cfm-command-trigger { margin-inline: 0; }
+  .cfm #body:has(> #pageContent):has(> #sidebar) { display: flex; flex-direction: column; }
+  .cfm #body > .menu-box { order: -2; }
+  .cfm #body > #pageContent { order: -1; }
+  .cfm #sidebar { float: none; width: 100%; margin: .875rem 0; }
+  .cfm #pageContent { margin-inline: 0 !important; }
+  .cfm .menu-list-container, .cfm .datatable { max-width: 100%; overflow-x: auto; }
+  .cfm .cfm-toolbar { align-items: flex-start; }
+  .cfm .cfm-controls h2 { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfm :is(.datatable,.cfm-toolbar,.cfm-reader,.cfm-command) * { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+`;
+// END embedded Codeforces theme (generated)
+
+function cfModernStyle() {
+  if (GM_getValue("cfModernStyle", true) === false) return;
+  document.documentElement.classList.add("cfm");
+  GM_addStyle(cfModernThemeCSS);
+}
+
+
+function cfModernCommand() {
+  if (!document.documentElement.classList.contains("cfm")) return;
+  const header = document.getElementById("header");
+  if (!header || header.querySelector(".cfm-command-trigger")) return;
+  const dialog = document.createElement("dialog");
+  if (typeof dialog.showModal !== "function") return;
+  const cn = String(OJBetter.localization.scriptLang ?? "").startsWith("zh");
+  const t = (zh,en) => cn ? zh : en;
+  const el = (tag, css, text) => {
+    const node = document.createElement(tag);
+    node.className = css;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const trigger = el("button","cfm-command-trigger",t("快速导航","Quick navigation"));
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  trigger.type = "button";
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.append(el("kbd","",mac ? "⌘ K" : "Ctrl K"));
+  dialog.className = "cfm-command";
+  dialog.setAttribute("aria-label",t("快速导航","Quick navigation"));
+  const form = el("form","");
+  const label = el("label","",t("跳转到页面或题目","Go to a page or problem"));
+  const search = el("input","");
+  search.type = "search";
+  search.id = "cfm-command-search";
+  search.placeholder = t("搜索可用的导航链接…","Search the available links…");
+  search.autocomplete = "off";
+  label.htmlFor = search.id;
+  form.append(label,search);
+  const list = el("nav","cfm-command-list");
+  list.setAttribute("aria-label", t("导航结果","Navigation results"));
+  const footer = el("div","cfm-command-footer");
+  const hint = el("span","cfm-command-help",t("↑ ↓ 选择 · Enter 打开 · Esc 关闭","↑ ↓ Select · Enter Open · Esc Close"));
+  const close = el("button","cfm-close",t("关闭","Close"));
+  close.type = "button";
+  footer.append(hint,close);
+  dialog.append(form,list,footer);
+  header.append(trigger);
+  document.body.append(dialog);
+  let results = [];
+  let source = [];
+  let returnFocus;
+
+  // Include navigation URLs shown on the page, never account or action links.
+  const allowed = /^\/(?:|contests|gyms?|problemset(?:\/problems|\/problem\/\d+\/[a-z0-9]+)?|groups?|ratings?(?:\/[^/]+)?|blogs?|top|edu|calendar|apiHelp|(?:contest|gym)\/\d+(?:\/(?:problem\/[a-z0-9]+|standings|status|my))?)\/?$/i;
+  function collect() {
+    const options = new Map();
+    for (const link of document.querySelectorAll(".cfm-toolbar .cfm-chip[href], .menu-box a[href], .second-level-menu a[href]")) {
+      const name = link.textContent.trim();
+      const url = new URL(link.href, location.href);
+      if (!name || url.origin !== location.origin || url.username || url.password || !allowed.test(url.pathname)) continue;
+      if ([...url.searchParams.keys()].some(key => key !== "locale" && key !== "page")) continue;
+      const quick = link.classList.contains("cfm-chip");
+      if (!options.has(url.href) || quick) {
+        options.set(url.href, { link, url, title: quick && link.title !== name ? name + " · " + link.title : name, quick });
+      }
+    }
+    return [...options.values()];
+  }
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    list.replaceChildren();
+    results = source.filter(item => {
+      const haystack = (item.title + " " + item.url.pathname).toLowerCase();
+      const tokens = haystack.split(/[^\p{L}\p{N}]+/u);
+      return terms.every(term => /^[a-z0-9]$/i.test(term) ? tokens.includes(term) : haystack.includes(term));
+    }).slice(0, 12).map(item => {
+      const a = el("a","",item.title);
+      a.href = item.url.href;
+      a.addEventListener("click", event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        dialog.close();
+        if (item.quick && item.link.isConnected) {
+          event.preventDefault();
+          item.link.click();
+        }
+      });
+      list.append(a);
+      return a;
+    });
+    if (!results.length) {
+      const empty = el("div","cfm-command-empty",t("没有匹配的导航链接","No matching navigation links"));
+      empty.setAttribute("role","status");
+      list.append(empty);
+    }
+  }
+
+  function open() {
+    if (document.querySelector("dialog[open]")) return;
+    returnFocus = document.activeElement;
+    source = collect();
+    search.value = "";
+    render();
+    dialog.showModal();
+    search.focus();
+  }
+  trigger.addEventListener("click",open);
+  close.addEventListener("click",() => dialog.close());
+  dialog.addEventListener("close",() => {
+    if (document.activeElement === document.body || dialog.contains(document.activeElement)) returnFocus?.focus();
+  });
+  search.addEventListener("input",render);
+  form.addEventListener("submit",event => {
+    event.preventDefault();
+    results[0]?.click();
+  });
+  dialog.addEventListener("keydown",event => {
+    if (!["ArrowDown","ArrowUp"].includes(event.key) || !results.length) return;
+    if (event.target !== search && !results.includes(event.target)) return;
+    event.preventDefault();
+    const index = results.indexOf(event.target);
+    if (event.key === "ArrowUp" && index === 0) return search.focus();
+    const next = index < 0 ? (event.key === "ArrowDown" ? 0 : results.length - 1) :
+      Math.min(results.length - 1,index + (event.key === "ArrowDown" ? 1 : -1));
+    results[next]?.focus();
+  });
+  document.addEventListener("keydown",event => {
+    if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.shiftKey ||
+      event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey) ||
+      event.target.closest?.("input,textarea,select,.monaco-editor,.ace_editor,[contenteditable]:not([contenteditable='false'])") ||
+      document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    open();
+  });
+}
+
+function cfModernContestRoute(url) {
+  const match = /^\/(contest|gym)\/(\d+)\/problem\/([A-Za-z0-9]+)\/?$/.exec(url.pathname);
+  return match && { kind: match[1], contest: match[2], index: match[3] };
+}
+
+// Only inert, read-only statement elements cross the document boundary.
+function cfModernStatement(doc, source, url) {
+  const tags = new Set("div p span b strong i em s del u sub sup br hr ul ol li dl dt dd table thead tbody tfoot tr th td pre code blockquote center img a h1 h2 h3 h4 h5 h6".split(" "));
+  const discard = new Set("script style template iframe object embed svg math noscript link meta form select textarea input button audio video".split(" "));
+  function append(parent, node) {
+    if (node.nodeType === 3) return parent.append(doc.createTextNode(node.nodeValue));
+    if (node.nodeType !== 1 || discard.has(node.localName)) return;
+    const tag = node.localName;
+    const copy = tags.has(tag) ? doc.createElement(tag) : parent;
+    if (copy !== parent) {
+      parent.append(copy);
+      for (const name of ["class", "alt", "title", "colspan", "rowspan", "width", "height"]) {
+        if (node.hasAttribute(name)) copy.setAttribute(name, node.getAttribute(name));
+      }
+      if (tag === "a" || tag === "img") {
+        const attr = tag === "a" ? "href" : "src";
+        const raw = node.getAttribute(attr);
+        if (raw) {
+          try {
+            const resolved = new URL(raw, url);
+            const trustedImage = resolved.origin === url.origin ||
+              /^(?:[^.]+\.)*(?:codeforces\.com|codeforc\.es|codeforces\.org|polygon\.codeforces\.com)$/i.test(resolved.hostname);
+            if (!resolved.username && !resolved.password &&
+              (tag === "a" ? /^https?:$/.test(resolved.protocol) : resolved.protocol === "https:" && trustedImage)) {
+              copy.setAttribute(attr, resolved.href);
+            }
+          } catch (_) { /* Keep the surrounding text. */ }
+        }
+        if (tag === "img") {
+          copy.setAttribute("loading", "lazy");
+          copy.setAttribute("decoding", "async");
+        }
+      }
+    }
+    for (const child of node.childNodes) append(copy, child);
+  }
+  const root = doc.createElement("article");
+  root.className = "cfm-statement";
+  for (const child of source.childNodes) append(root, child);
+  return root;
+}
+
+function cfModernContestReader() {
+  if (GM_getValue("cfModernFast", true) === false || OJBetter.typeOfPage.is_mSite) return;
+  const base = new URL(location.href);
+  const route = cfModernContestRoute(base);
+  const main = document.querySelector("#pageContent");
+  const statement = main?.querySelector(".problem-statement");
+  if (main?.querySelector(".cfm-toolbar")) return true;
+  if (!route || !statement) return;
+  GM_addStyle(cfModernReaderCSS);
+
+  const cn = OJBetter.localization.scriptLang?.startsWith("zh");
+  const l = (zh, en) => cn ? zh : en;
+  const make = (tag, css, label) => {
+    const el = document.createElement(tag);
+    el.className = css;
+    if (label) el.textContent = label;
+    return el;
+  };
+  const bar = make("nav", "cfm-toolbar");
+  bar.setAttribute("aria-label", l("同场题目", "Contest problems"));
+  const label = make("strong", "cfm-label", l("比赛题目", "Contest problems"));
+  const links = make("div", "cfm-links");
+  const status = make("span", "cfm-status");
+  status.setAttribute("role", "status");
+  bar.append(label, links, status);
+  // Keep the real document, URL pathname, submit forms, editor, and sidebar bound
+  // to their original problem. The reader owns a separate, read-only region.
+  const reader = make("section", "cfm-reader");
+  reader.hidden = true;
+  const controls = make("div", "cfm-controls");
+  const official = make("a", "cfm-open", l("打开本题原页 / 提交", "Open full problem / submit"));
+  const back = make("button", "cfm-close", l("回到原题和草稿", "Back to original & draft"));
+  back.type = "button";
+  const heading = make("h2", "cfm-reader-heading", l("题面速览（不提交）", "Statement preview (read only)"));
+  heading.tabIndex = -1;
+  const content = make("div", "cfm-reader-content");
+  controls.append(heading, official, back);
+  reader.append(controls, content);
+  const menu = main.querySelector(":scope > .second-level-menu");
+  if (menu?.parentElement === main) menu.after(bar, reader);
+  else main.prepend(bar, reader);
+
+  const cache = new Map();
+  const targets = new Map();
+  const focusedScroller = new Map();
+  const perContest = "/" + route.kind + "/" + route.contest;
+  const marker = "#cfm-problem-";
+  const locale = base.searchParams.get("locale");
+  const budget = 8;
+  let active = route.index;
+  let generation = 0;
+  let pending;
+  let warmTimer;
+  let warming;
+  let scrollHome = 0;
+
+
+  function setReading(reading) {
+    document.documentElement.classList.toggle("cfm-reading", reading);
+    reader.hidden = !reading;
+    if (!reading) reader.removeAttribute("aria-busy");
+  }
+
+  function writeActive() {
+    for (const [id, a] of targets) {
+      if (id === active) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    }
+  }
+
+  async function getDoc(url, signal) {
+    const response = await fetch(url, {
+      credentials: "same-origin", mode: "same-origin", redirect: "error",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+    });
+    if (!response.ok || (response.url && new URL(response.url).href !== url.href) ||
+      !/\btext\/html\b/i.test(response.headers.get("content-type") || "")) {
+      throw new Error("Unexpected Codeforces response");
+    }
+    return new DOMParser().parseFromString(await response.text(), "text/html");
+  }
+
+  async function load(url, signal) {
+    const now = Date.now();
+    const entry = cache.get(url.href);
+    if (signal.aborted) throw signal.reason;
+    if (entry && now - entry.at < 60000) {
+      cache.delete(url.href);
+      cache.set(url.href, entry);
+      return entry.root.cloneNode(true);
+    }
+    const doc = await getDoc(url, signal);
+    const source = doc.querySelector("#pageContent .problem-statement");
+    const index = cfModernContestRoute(url).index;
+    // Require the destination to contain a statement whose displayed index matches.
+    if (!source?.querySelector(".header .title")?.textContent?.trimStart().startsWith(index + ".")) {
+      throw new Error("Unexpected statement or challenge page");
+    }
+    const root = cfModernStatement(document, source, url);
+    if (signal.aborted) throw signal.reason;
+    cache.delete(url.href);
+    cache.set(url.href, { at: now, root });
+    while (cache.size > budget) cache.delete(cache.keys().next().value);
+    return root.cloneNode(true);
+  }
+
+  function rememberScroll() {
+    if (reader.hidden) scrollHome = window.scrollY;
+    else focusedScroller.set(active, window.scrollY);
+  }
+
+  function clearContent() {
+    // MathJax v3 needs the old DOM to still be attached for cleanup.
+    try { unsafeWindow.MathJax?.typesetClear?.([content]); } catch (_) { /* optional */ }
+    content.replaceChildren();
+  }
+
+  async function show(index, record = true) {
+    const a = targets.get(index);
+    if (!a) return;
+    const id = ++generation;
+    rememberScroll();
+    pending?.abort();
+    clearTimeout(warmTimer);
+    const warm = warming?.href === a.href ? warming : undefined;
+    if (!warm) warming?.controller.abort();
+    pending = new AbortController();
+    const signal = pending.signal;
+    const isHome = index === route.index;
+    const url = new URL(a.href);
+    if (record) {
+      const stateURL = new URL(base);
+      stateURL.hash = isHome ? "" : marker + index;
+      if (stateURL.href !== location.href) history.pushState(null, "", stateURL);
+    }
+    active = index;
+    writeActive();
+    setReading(!isHome);
+    if (isHome) {
+      clearContent();
+      status.textContent = "";
+      window.scrollTo(0, scrollHome);
+      a.focus({ preventScroll:true });
+      return;
+    }
+
+    official.href = url.href;
+    clearContent();
+    status.textContent = l("正在读取 " + index + "…", "Loading " + index + "…");
+    reader.setAttribute("aria-busy", "true");
+    heading.textContent = l(index + " · 题面速览", index + " · Statement preview");
+    window.scrollTo(0, focusedScroller.get(index) ?? Math.max(0, window.scrollY + bar.getBoundingClientRect().top - 12));
+    heading.focus({ preventScroll:true });
+    try {
+      if (warm) await warm.promise;
+      if (id !== generation) return;
+      const root = await load(url, signal);
+      if (id !== generation) return;
+      addSampleCopy(root);
+      content.append(root);
+      const mj = unsafeWindow.MathJax;
+      if (mj?.Hub) mj.Hub.Queue(["Typeset", mj.Hub, root]);
+      else if (mj?.typesetPromise) Promise.resolve(mj.startup?.promise)
+        .then(() => root.isConnected && mj.typesetPromise([root])).catch(console.debug);
+      status.textContent = l("当前速览：" + index, "Previewing " + index);
+    } catch (_) {
+      if (id !== generation) return;
+      status.textContent = l("无法快速加载 " + index, "Could not load " + index);
+      const failure = make("p", "cfm-error",
+        l("原页面可能要求登录、验证或已更改结构。原题和草稿没有改动。请使用上方链接打开原页。",
+          "The site may require sign-in or verification, or its markup changed. Your original page and draft are intact. Use the full-page link above."));
+      const retry = make("button", "cfm-close", l("重试", "Retry"));
+      retry.type = "button";
+      retry.addEventListener("click", () => show(index, false));
+      content.append(failure, retry);
+    } finally {
+      if (id === generation) reader.removeAttribute("aria-busy");
+    }
+  }
+
+  function addSampleCopy(root) {
+    for (const pre of root.querySelectorAll(".sample-tests pre")) {
+      const button = make("button", "cfm-copy", l("复制", "Copy"));
+      button.type = "button";
+      const title = pre.parentElement.querySelector(":scope > .title");
+      if (title) title.append(button);
+      else pre.before(button);
+      button.addEventListener("click", () => {
+        const lines = pre.querySelectorAll(":scope > .test-example-line");
+        const lineText = lines.length ? [...lines].map(line => line.textContent).join("\n") :
+          (pre.innerText ?? pre.textContent);
+        try {
+          GM_setClipboard(lineText, "text");
+          button.textContent = l("已复制", "Copied");
+        } catch (_) {
+          button.textContent = l("复制失败", "Copy failed");
+        }
+      });
+    }
+  }
+
+  function addLink(index, url, title) {
+    if (targets.has(index)) return;
+    const a = make("a", "cfm-chip", index);
+    a.href = url.href;
+    a.title = title || index;
+    a.setAttribute("aria-label", title ? index + " · " + title : index);
+    links.append(a);
+    targets.set(index, a);
+    a.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+        void show(index);
+    });
+    a.addEventListener("pointerenter", event => {
+      const connection = navigator.connection;
+      if (event.pointerType !== "mouse" || index === active || navigator.onLine === false ||
+        connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType) ||
+        window.matchMedia?.("(prefers-reduced-data: reduce)")?.matches) return;
+      clearTimeout(warmTimer);
+      const entry = cache.get(url.href);
+      if (entry && Date.now() - entry.at < 60000) return;
+      warmTimer = setTimeout(() => {
+        warming?.controller.abort();
+        const task = { href:url.href, controller:new AbortController() };
+        warming = task;
+        task.promise = load(url, task.controller.signal).catch(() => {}).finally(() => {
+          if (warming === task) warming = undefined;
+        });
+      }, 300);
+    });
+    a.addEventListener("pointerleave", () => clearTimeout(warmTimer));
+  }
+
+  back.addEventListener("click", () => show(route.index));
+  const sync = () => {
+    const index = location.hash.startsWith(marker) ? location.hash.slice(marker.length) : route.index;
+    if (targets.has(index) && index !== active) void show(index, false);
+    else if (!targets.has(index) && active !== route.index) void show(route.index, false);
+  };
+  window.addEventListener("popstate", sync);
+  window.addEventListener("hashchange", sync);
+  const list = new URL(perContest, base);
+  if (locale) list.searchParams.set("locale", locale);
+  const listingLink = make("a", "cfm-open", l("题目列表", "Problem list"));
+  listingLink.href = list.href;
+  bar.append(listingLink);
+  status.textContent = l("正在读取题目列表…", "Loading problem list…");
+  void getDoc(list, new AbortController().signal).then(doc => {
+    for (const link of doc.querySelectorAll(".problems td.id a[href]")) {
+      const url = new URL(link.getAttribute("href"), list);
+      const item = cfModernContestRoute(url);
+      if (url.origin !== base.origin || !item || url.username || url.password ||
+        item.kind !== route.kind || item.contest !== route.contest) continue;
+      url.hash = "";
+      if (locale) url.searchParams.set("locale", locale);
+      const name = link.closest("tr")?.cells[1]?.querySelector("a")?.textContent?.trim();
+      addLink(item.index, url, name);
+    }
+    addLink(route.index, new URL(base.pathname + base.search, base), "");
+    writeActive();
+    status.textContent = "";
+    sync();
+  }).catch(() => {
+    status.textContent = l("列表暂不可用", "Problem list unavailable");
+  });
+  return true;
+}
+const cfModernReaderCSS = `
+  .cfm-reading #sidebar,
+  .cfm-reading #pageContent > :not(.cfm-toolbar,.cfm-reader) {display:none!important}
+  .cfm-reading #pageContent {margin-right:0!important}
+  .cfm-toolbar, .cfm-controls, .cfm-links {display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+  .cfm-toolbar, .cfm-controls {
+    margin-block:12px; padding:10px 12px; border-radius:12px;
+    color:var(--foreground,#171717); background:var(--card,#fff);
+    border:1px solid var(--border,#e5e5e5); line-height:1.35;
+  }
+  .cfm-controls h2 {margin:0 auto 0 0; font-size:1.12em}
+  .cfm-links {gap:5px}
+  .cfm-label {margin-right:4px}
+  .cfm-status {color:var(--muted-foreground,#626262); font-size:.9em; margin-left:auto}
+  .cfm-toolbar .cfm-chip, .cfm-open, .cfm-close, .cfm-copy {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:2em; min-height:30px; box-sizing:border-box; padding:4px 8px;
+    border:1px solid var(--border,#e5e5e5); border-radius:7px; font:inherit;
+    color:var(--foreground,#171717); background:var(--card,#fff);
+    text-decoration:none; cursor:pointer;
+  }
+  .cfm-toolbar .cfm-chip[aria-current], .cfm-toolbar .cfm-chip:hover,
+  .cfm-open:hover, .cfm-close:hover, .cfm-copy:hover {
+    color:var(--foreground,#171717); background:var(--accent,#f5f5f5);
+    border-color:currentColor;
+  }
+  .cfm-statement img {max-width:100%; height:auto}
+  .cfm-statement pre {overflow:auto; white-space:pre}
+  .cfm-statement .sample-tests {margin-top:1.5em}
+  .cfm-statement .sample-tests .input, .cfm-statement .sample-tests .output {margin-bottom:1em}
+  .cfm-reader[hidden] {display:none!important}
+  .cfm-error {padding:12px; border-left:3px solid var(--foreground,#171717)}
+`;
+
+// END Codeforces Modern fork
+
 function initOnDOMReady() {
   showAnnounce(); // 显示公告
   showWarnMessage(); // 显示警告消息
   initSettingsPanel(); // 加载设置按钮面板
-  initMonacoEditor(); // 初始化monaco编辑器资源
   localizeWebsite(); // 网站本地化替换
   addDependencyStyles(); // 添加一些依赖库的样式
   addI18nStyles(); // 添加包含i18n内容的样式
@@ -21773,7 +22554,8 @@ function initOnDOMReady() {
   ) {
     judgeStatusReplace(); // 评测结果替换
   }
-  if (OJBetter.preference.showSameContestProblems && OJBetter.typeOfPage.is_problem) {
+  cfModernCommand();
+  if (!cfModernContestReader() && OJBetter.preference.showSameContestProblems && OJBetter.typeOfPage.is_problem) {
     ShowSameContestProblems();//显示同比赛题目列表
   }
 
@@ -21798,7 +22580,8 @@ function initializeInParallel(loadingMessage) {
   if (OJBetter.basic.darkMode == "dark") darkModeStyleAdjustment(); // 黑暗模式额外的处理事件
   if (OJBetter.basic.commentPaging) CommentPagination(); // 评论区分页
   if (OJBetter.translation.comment.transMode == "2") multiChoiceTranslation(); // 选段翻译支持
-  if (OJBetter.monaco.beautifyPreBlocks) beautifyPreBlocksWithMonaco(); // 美化Pre代码块
+  if (OJBetter.monaco.beautifyPreBlocks && (document.querySelector("pre") ||
+      OJBetter.typeOfPage.is_statePage || OJBetter.typeOfPage.is_submissions)) beautifyPreBlocksWithMonaco();
   if (OJBetter.basic.hiddenProblemTag) hiddenProblemTag(); // 隐藏题目问题标签
   if (OJBetter.basic.contestProblemSwitch) {// 题目互相跳转
     if (OJBetter.typeOfPage.is_contest_problem) SetRedirectToProblemset();
@@ -21860,6 +22643,8 @@ async function main() {
 
 // ------------------------------
 // 脚本加载入口
+cfModernStyle();
+cfModernMenu();
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", main);
 } else {
