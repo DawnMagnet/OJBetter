@@ -464,3 +464,19 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
 .cfm .pagination { margin-block: 14px; }
 .cfm .pagination :is(a,span.active) { min-width: 30px; min-height: 30px; padding-inline: 5px; }
 .cfm :is(.verdict-accepted,.verdict-rejected,.verdict-failed,.verdict-challenged,.verdict-waiting) { white-space: nowrap; }
+
+
+/* Sidebar as supporting context rather than a second page competing with the feed. */
+.cfm #sidebar .sidebox { background: var(--sidebar); margin-bottom: 12px; border-radius: 13px; }
+.cfm #sidebar .sidebox .caption {
+  background: var(--sidebar); padding: 10px 13px; border-color: var(--sidebar-border);
+  color: var(--foreground) !important; font: 690 13px/1.35 var(--cfm-font);
+}
+.cfm #sidebar .caption a:not([class*="user-"],[class*="rated-user"]) { color: var(--foreground) !important; text-decoration: none; }
+.cfm #sidebar .caption a:hover { text-decoration: underline; }
+.cfm #sidebar .sidebox :is(table,.rtable) { font-size: 12px; }
+.cfm #sidebar .sidebox :is(.contest-state-phase,.countdown) { color: var(--muted-foreground) !important; font-variant-numeric: tabular-nums; }
+.cfm #sidebar .sidebox .contest-state-phase { display: inline-block; background: var(--accent); padding: 2px 7px; border-radius: 999px; }
+.cfm #sidebar .sidebox :is(.left,.right) { border-color: var(--sidebar-border); }
+.cfm #sidebar .sidebox a:not([class*="user-"],[class*="rated-user"]) { text-decoration: none; }
+.cfm #sidebar .sidebox a:hover { text-decoration: underline; }
