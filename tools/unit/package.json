@@ -9,6 +9,7 @@
         "test:google": "node --test test/google/index.node.js",
         "test:deepl": "node --test test/deepl/index.node.js",
         "test:edge": "node --test test/edge/index.node.js",
+        "test:codeforces-modern": "node --test test/codeforcesModern/index.node.js",
         "test:codeforces-mathjax": "node --test test/codeforcesMathJax/index.node.js",
         "test:codeforces-html2markdown": "node --test test/codeforcesHtml2Markdown/index.node.js",
         "test:code-blocks": "node --test test/codeBlocks/index.node.js",

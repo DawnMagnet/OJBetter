@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Codeforces Better!
-// @namespace    https://greasyfork.org/users/747162
-// @version      1.88.1
+// @name         Codeforces Better! Modern (DawnMagnet)
+// @namespace    https://github.com/DawnMagnet/OJBetter
+// @version      1.88.1.1
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -36,6 +36,7 @@
 // @grant        GM_listValues
 // @grant        GM_deleteValue
 // @grant        GM_addStyle
+// @grant        GM_registerMenuCommand
 // @grant        GM_setClipboard
 // @grant        GM_getResourceText
 // @icon         https://aowuucdn.oss-accelerate.aliyuncs.com/codeforces.png
@@ -60,19 +61,17 @@
 // @compatible	 Firefox
 // @compatible	 Edge
 // @incompatible safari
-// @supportURL   https://github.com/beijixiaohu/OJBetter/issues
-// @downloadURL  https://update.greasyfork.org/scripts/465777/Codeforces%20Better%21.user.js
-// @updateURL    https://update.greasyfork.org/scripts/465777/Codeforces%20Better%21.meta.js
-// @name:zh-TW   Codeforces Better!
-// @name:en      Codeforces Better!
-// @name:de      Codeforces Better!
-// @name:fr      Codeforces Better!
-// @name:ko      Codeforces Better!
-// @name:pt      Codeforces Better!
-// @name:ja      Codeforces Better!
-// @name:es      Codeforces Better!
-// @name:it      Codeforces Better!
-// @name:hi      Codeforces Better!
+// @supportURL   https://github.com/DawnMagnet/OJBetter/issues
+// @name:zh-TW   Codeforces Better! Modern (DawnMagnet)
+// @name:en      Codeforces Better! Modern (DawnMagnet)
+// @name:de      Codeforces Better! Modern (DawnMagnet)
+// @name:fr      Codeforces Better! Modern (DawnMagnet)
+// @name:ko      Codeforces Better! Modern (DawnMagnet)
+// @name:pt      Codeforces Better! Modern (DawnMagnet)
+// @name:ja      Codeforces Better! Modern (DawnMagnet)
+// @name:es      Codeforces Better! Modern (DawnMagnet)
+// @name:it      Codeforces Better! Modern (DawnMagnet)
+// @name:hi      Codeforces Better! Modern (DawnMagnet)
 // @description         一个适用于 Codeforces 的 Tampermonkey 脚本，增强功能与界面。
 // @description:zh-TW   一個適用於 Codeforces 的 Tampermonkey 腳本，增強功能與界面。
 // @description:en      A Tampermonkey script for Codeforces that enhances functionality and interface.
@@ -987,11 +986,8 @@ function OJB_observeElement({
  */
 async function initVar() {
   const { hostname, href } = window.location;
-  OJBetter.state.formatName = (() =>
-    OJBetter.state.name
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, ""))();
+  // The fork has a separate install identity but reuses the upstream locale assets.
+  OJBetter.state.formatName = "codeforces-better";
   OJBetter.state.lastAnnounceVer = OJB_getGMValue("lastAnnounceVer", "0");
   OJBetter.state.lastReadAnnounceVer = OJB_getGMValue(
     "lastReadAnnounceVer",
@@ -1783,13 +1779,7 @@ const handleColorSchemeChange = (event) => {
   OJBetter.common.realDarkMode = theme;
 
   const updateMonacoTheme = (theme) => {
-    const intervalId = setInterval(() => {
-      if (OJBetter?.monaco?.editor) {
-        monaco.editor.setTheme(theme);
-        clearInterval(intervalId);
-      }
-    }, 100);
-
+    if (OJBetter.monaco.loaderOnload) monaco.editor.setTheme(theme);
     OJBetter.monaco.beautifyEditor.forEach((editor) => {
       editor.updateOptions({ theme });
     });
@@ -1798,8 +1788,6 @@ const handleColorSchemeChange = (event) => {
   if (event.matches) {
     updateMonacoTheme("vs-dark");
   } else {
-    const originalColor = $(this).data("original-color");
-    $(this).css("background-color", originalColor);
     updateMonacoTheme("vs");
   }
 };
@@ -1815,12 +1803,6 @@ const handleColorSchemeChange = (event) => {
     const htmlElement = document.querySelector("html");
     if (htmlElement) {
       htmlElement.setAttribute("data-theme", "dark");
-      const intervalId = setInterval(() => {
-        if (OJBetter.monaco && OJBetter.monaco.editor) {
-          monaco.editor.setTheme("vs-dark");
-          clearInterval(intervalId);
-        }
-      }, 100);
     } else {
       setTimeout(setDarkTheme, 100);
     }
@@ -2385,12 +2367,13 @@ async function initMonacoEditor() {
  * 美化代码块
  */
 async function beautifyPreBlocksWithMonaco() {
-  if (!(await initMonacoEditor())) return;
+  const precursors = $("pre").not(".sample-tests pre, .cfm-statement pre, .source-code-for-copy");
+  if (precursors.length && await initMonacoEditor()) precursors.each((_, node) => replacePreWithMonaco(node));
 
   // 用于替换 <pre> 标签为 Monaco 编辑器的函数
   function replacePreWithMonaco(preElement) {
     const pre = $(preElement);
-    if (pre.hasClass("source-code-for-copy")) return; // 跳过复制块
+    if (pre.hasClass("source-code-for-copy") || pre.data("ojbModernEditor")) return;
     const code = OJB_getCodeFromPre(pre.get(0));
     if (!code) return;
     const language = OJB_codeLangDetect(code, preElement);
@@ -2413,7 +2396,7 @@ async function beautifyPreBlocksWithMonaco() {
       height: calculateContainerHeight(lineCount),
       width: "100%",
     });
-    pre.hide();
+    pre.data("ojbModernEditor", true).hide();
     pre.after(container);
 
     // 初始化 Monaco 编辑器
@@ -2449,17 +2432,13 @@ async function beautifyPreBlocksWithMonaco() {
       });
     }
   }
-  // 全局替换页面上所有的 <pre> 元素
-  $("pre").each(function () {
-    replacePreWithMonaco(this);
-  });
   // 监听页面上的提交状态页面窗口的 <pre> 元素
   if (OJBetter.typeOfPage.is_statePage || OJBetter.typeOfPage.is_submissions) {
     OJB_observeElement({
       selector: "#facebox",
-      callback: (node) => {
-        // 如果 facebox 中存在 pre 元素，则替换它们
-        const preElements = $(node).find("pre");
+      callback: async (node) => {
+        const preElements = $(node).find("pre").not(".source-code-for-copy");
+        if (!preElements.length || !(await initMonacoEditor()) || !node.isConnected) return;
         preElements.each(function () {
           replacePreWithMonaco(this);
         });
@@ -21732,7 +21711,6 @@ async function loadRequiredFunctions() {
     initI18next(), // i18next初始化
     initButtonFunc(), // 加载按钮相关函数
     initHTML2MarkDown(), // 初始化html2markdown转换器
-    checkScriptVersion(), // 更新检查
     ...(OJBetter.typeOfPage.is_acmsguru ? [acmsguruReblock()] : []), // 为acmsguru题面重新划分div
   ]);
 }
@@ -21740,11 +21718,450 @@ async function loadRequiredFunctions() {
 /**
  * DOM加载后即可执行
  */
+// BEGIN Codeforces Modern fork
+function cfModernMenu() {
+  if (typeof GM_registerMenuCommand !== "function") return;
+  const chinese = String(GM_getValue("scriptL10nLanguage", "zh")).startsWith("zh");
+  for (const [key, zh, en] of [
+    ["cfModernStyle", "现代界面", "Modern theme"],
+    ["cfModernFast", "无刷新切题", "Fast problem reader"],
+  ]) {
+    const enabled = GM_getValue(key, true) !== false;
+    GM_registerMenuCommand(
+      (chinese ? (enabled ? "关闭" : "开启") + zh + "（下次加载生效）" :
+        (enabled ? "Disable " : "Enable ") + en + " (next page load)"),
+      () => GM_setValue(key, !enabled)
+    );
+  }
+}
+
+function cfModernStyle() {
+  if (GM_getValue("cfModernStyle", true) === false) return;
+  document.documentElement.classList.add("cfm");
+  GM_addStyle(String.raw`
+    html.cfm {
+      --cfm-bg:#f2f5fb; --cfm-panel:#fff; --cfm-code:#f1f5fc; --cfm-ink:#18243a;
+      --cfm-muted:#485875; --cfm-line:#d7e1f0; --cfm-accent:#234dbb; --cfm-active:#e7efff;
+      --cfm-shadow:0 10px 30px #203d7010;
+    }
+    html.cfm[data-theme="dark"] {
+      --cfm-bg:#101827; --cfm-panel:#182338; --cfm-code:#111b2c; --cfm-ink:#e8eefb;
+      --cfm-muted:#b0bfda; --cfm-line:#354664; --cfm-accent:#a9c6ff; --cfm-active:#253b64;
+      --cfm-shadow:0 10px 30px #0003;
+    }
+    .cfm body {background:var(--cfm-bg); color:var(--cfm-ink); font-family:system-ui,sans-serif}
+    .cfm #page {max-width:1440px; width:auto; margin-inline:auto; padding-inline:clamp(10px,2.5vw,34px)}
+    .cfm #header {margin-block:12px 8px}
+    .cfm #header .lang-chooser {font-size:.95em}
+    .cfm .menu-box, .cfm .roundbox, .cfm .OJBetter_setting_menu {
+      background:var(--cfm-panel); border:1px solid var(--cfm-line); border-radius:14px;
+    }
+    .cfm .menu-box {box-shadow:var(--cfm-shadow); padding:5px 10px}
+    .cfm .menu-list-container .menu-list li, .cfm .second-level-menu li {
+      border-radius:8px;
+    }
+    .cfm .menu-list li.current, .cfm .second-level-menu li.current {
+      background:var(--cfm-active); border-color:var(--cfm-accent);
+    }
+    .cfm .menu-list li.current a, .cfm .second-level-menu li.current a {color:var(--cfm-accent)}
+    .cfm .datatable table {background:var(--cfm-panel); border-color:var(--cfm-line)}
+    .cfm .datatable td, .cfm .datatable th {border-color:var(--cfm-line)}
+    .cfm .datatable th {background:var(--cfm-code)}
+    .cfm .datatable tr:hover > td {box-shadow:inset 0 1px var(--cfm-line), inset 0 -1px var(--cfm-line)}
+    .cfm .problem-statement, .cfm .cfm-statement {
+      box-sizing:border-box; max-width:100%; padding:clamp(12px,3vw,32px);
+      background:var(--cfm-panel); border:1px solid var(--cfm-line); border-radius:18px;
+      box-shadow:var(--cfm-shadow); line-height:1.65; overflow-wrap:anywhere;
+      color:var(--cfm-ink); font-family:system-ui,sans-serif; font-size:15px;
+    }
+    .cfm :is(.problem-statement,.cfm-statement) .title {
+      font-size:clamp(1.35rem,2.6vw,2rem); font-weight:750; line-height:1.25;
+    }
+    .cfm :is(.problem-statement,.cfm-statement) .section-title {font-weight:750; margin-block:1em .3em}
+    .cfm :is(.problem-statement,.cfm-statement) pre {
+      max-width:100%; overflow:auto; overflow-wrap:normal;
+      font: .9em/1.55 ui-monospace,Consolas,monospace; padding:12px;
+      background:var(--cfm-code); color:var(--cfm-ink); border:1px solid var(--cfm-line);
+      border-radius:8px; tab-size:4;
+    }
+    .cfm :is(.problem-statement,.cfm-statement) img {max-width:100%; height:auto}
+    .cfm :is(.problem-statement,.cfm-statement) .sample-tests .input,
+    .cfm :is(.problem-statement,.cfm-statement) .sample-tests .output {margin-bottom:10px}
+    .cfm .ojb_btn, .cfm .OJBetter_modal button {border-radius:8px}
+    .cfm :is(a,button,input,select,textarea):focus-visible {
+      outline:2px solid var(--cfm-accent); outline-offset:2px;
+    }
+    .cfm .spoiler-content {contain:layout style}
+    .cfm #footer {color:var(--cfm-muted)}
+    @media (max-width:800px) {
+      .cfm #page {min-width:0}
+      .cfm #header {min-height:45px}
+      .cfm #sidebar {float:none; width:auto; margin:0 0 12px}
+      .cfm #pageContent {margin-inline:0 !important}
+      .cfm .menu-list-container {max-width:100%; overflow-x:auto}
+      .cfm .datatable {max-width:100%; overflow-x:auto}
+      .cfm .cfm-toolbar {align-items:flex-start}
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .cfm :is(.cfm-toolbar,.cfm-reader) * {animation:none!important; transition:none!important}
+    }
+  `);
+}
+
+function cfModernContestRoute(url) {
+  const match = /^\/(contest|gym)\/(\d+)\/problem\/([A-Za-z0-9]+)\/?$/.exec(url.pathname);
+  return match && { kind: match[1], contest: match[2], index: match[3] };
+}
+
+// Only inert, read-only statement elements cross the document boundary.
+function cfModernStatement(doc, source, url) {
+  const tags = new Set("div p span b strong i em s del u sub sup br hr ul ol li dl dt dd table thead tbody tfoot tr th td pre code blockquote center img a h1 h2 h3 h4 h5 h6".split(" "));
+  const discard = new Set("script style template iframe object embed svg math noscript link meta form select textarea input button audio video".split(" "));
+  function append(parent, node) {
+    if (node.nodeType === 3) return parent.append(doc.createTextNode(node.nodeValue));
+    if (node.nodeType !== 1 || discard.has(node.localName)) return;
+    const tag = node.localName;
+    const copy = tags.has(tag) ? doc.createElement(tag) : parent;
+    if (copy !== parent) {
+      parent.append(copy);
+      for (const name of ["class", "alt", "title", "colspan", "rowspan", "width", "height"]) {
+        if (node.hasAttribute(name)) copy.setAttribute(name, node.getAttribute(name));
+      }
+      if (tag === "a" || tag === "img") {
+        const attr = tag === "a" ? "href" : "src";
+        const raw = node.getAttribute(attr);
+        if (raw) {
+          try {
+            const resolved = new URL(raw, url);
+            const trustedImage = resolved.origin === url.origin ||
+              /^(?:[^.]+\.)*(?:codeforces\.com|codeforc\.es|codeforces\.org|polygon\.codeforces\.com)$/i.test(resolved.hostname);
+            if (!resolved.username && !resolved.password &&
+              (tag === "a" ? /^https?:$/.test(resolved.protocol) : resolved.protocol === "https:" && trustedImage)) {
+              copy.setAttribute(attr, resolved.href);
+            }
+          } catch (_) { /* Keep the surrounding text. */ }
+        }
+        if (tag === "img") {
+          copy.setAttribute("loading", "lazy");
+          copy.setAttribute("decoding", "async");
+        }
+      }
+    }
+    for (const child of node.childNodes) append(copy, child);
+  }
+  const root = doc.createElement("article");
+  root.className = "cfm-statement";
+  for (const child of source.childNodes) append(root, child);
+  return root;
+}
+
+function cfModernContestReader() {
+  if (GM_getValue("cfModernFast", true) === false || OJBetter.typeOfPage.is_mSite) return;
+  const base = new URL(location.href);
+  const route = cfModernContestRoute(base);
+  const main = document.querySelector("#pageContent");
+  const statement = main?.querySelector(".problem-statement");
+  if (main?.querySelector(".cfm-toolbar")) return true;
+  if (!route || !statement) return;
+  GM_addStyle(cfModernReaderCSS);
+
+  const cn = OJBetter.localization.scriptLang?.startsWith("zh");
+  const l = (zh, en) => cn ? zh : en;
+  const make = (tag, css, label) => {
+    const el = document.createElement(tag);
+    el.className = css;
+    if (label) el.textContent = label;
+    return el;
+  };
+  const bar = make("nav", "cfm-toolbar");
+  bar.setAttribute("aria-label", l("同场题目", "Contest problems"));
+  const label = make("strong", "cfm-label", l("比赛题目", "Contest problems"));
+  const links = make("div", "cfm-links");
+  const status = make("span", "cfm-status");
+  status.setAttribute("role", "status");
+  bar.append(label, links, status);
+  // Keep the real document, URL pathname, submit forms, editor, and sidebar bound
+  // to their original problem. The reader owns a separate, read-only region.
+  const reader = make("section", "cfm-reader");
+  reader.hidden = true;
+  const controls = make("div", "cfm-controls");
+  const official = make("a", "cfm-open", l("打开本题原页 / 提交", "Open full problem / submit"));
+  const back = make("button", "cfm-close", l("回到原题和草稿", "Back to original & draft"));
+  back.type = "button";
+  const heading = make("h2", "cfm-reader-heading", l("题面速览（不提交）", "Statement preview (read only)"));
+  heading.tabIndex = -1;
+  const content = make("div", "cfm-reader-content");
+  controls.append(heading, official, back);
+  reader.append(controls, content);
+  const menu = main.querySelector(":scope > .second-level-menu");
+  if (menu?.parentElement === main) menu.after(bar, reader);
+  else main.prepend(bar, reader);
+
+  const cache = new Map();
+  const targets = new Map();
+  const focusedScroller = new Map();
+  const perContest = "/" + route.kind + "/" + route.contest;
+  const marker = "#cfm-problem-";
+  const locale = base.searchParams.get("locale");
+  const budget = 8;
+  let active = route.index;
+  let generation = 0;
+  let pending;
+  let warmTimer;
+  let warming;
+  let scrollHome = 0;
+
+
+  function setReading(reading) {
+    document.documentElement.classList.toggle("cfm-reading", reading);
+    reader.hidden = !reading;
+    if (!reading) reader.removeAttribute("aria-busy");
+  }
+
+  function writeActive() {
+    for (const [id, a] of targets) {
+      if (id === active) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    }
+  }
+
+  async function getDoc(url, signal) {
+    const response = await fetch(url, {
+      credentials: "same-origin", mode: "same-origin", redirect: "error",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+    });
+    if (!response.ok || (response.url && new URL(response.url).href !== url.href) ||
+      !/\btext\/html\b/i.test(response.headers.get("content-type") || "")) {
+      throw new Error("Unexpected Codeforces response");
+    }
+    return new DOMParser().parseFromString(await response.text(), "text/html");
+  }
+
+  async function load(url, signal) {
+    const now = Date.now();
+    const entry = cache.get(url.href);
+    if (signal.aborted) throw signal.reason;
+    if (entry && now - entry.at < 60000) {
+      cache.delete(url.href);
+      cache.set(url.href, entry);
+      return entry.root.cloneNode(true);
+    }
+    const doc = await getDoc(url, signal);
+    const source = doc.querySelector("#pageContent .problem-statement");
+    const index = cfModernContestRoute(url).index;
+    // Require the destination to contain a statement whose displayed index matches.
+    if (!source?.querySelector(".header .title")?.textContent?.trimStart().startsWith(index + ".")) {
+      throw new Error("Unexpected statement or challenge page");
+    }
+    const root = cfModernStatement(document, source, url);
+    if (signal.aborted) throw signal.reason;
+    cache.delete(url.href);
+    cache.set(url.href, { at: now, root });
+    while (cache.size > budget) cache.delete(cache.keys().next().value);
+    return root.cloneNode(true);
+  }
+
+  function rememberScroll() {
+    if (reader.hidden) scrollHome = window.scrollY;
+    else focusedScroller.set(active, window.scrollY);
+  }
+
+  function clearContent() {
+    // MathJax v3 needs the old DOM to still be attached for cleanup.
+    try { unsafeWindow.MathJax?.typesetClear?.([content]); } catch (_) { /* optional */ }
+    content.replaceChildren();
+  }
+
+  async function show(index, record = true) {
+    const a = targets.get(index);
+    if (!a) return;
+    const id = ++generation;
+    rememberScroll();
+    pending?.abort();
+    clearTimeout(warmTimer);
+    const warm = warming?.href === a.href ? warming : undefined;
+    if (!warm) warming?.controller.abort();
+    pending = new AbortController();
+    const signal = pending.signal;
+    const isHome = index === route.index;
+    const url = new URL(a.href);
+    if (record) {
+      const stateURL = new URL(base);
+      stateURL.hash = isHome ? "" : marker + index;
+      if (stateURL.href !== location.href) history.pushState(null, "", stateURL);
+    }
+    active = index;
+    writeActive();
+    setReading(!isHome);
+    if (isHome) {
+      clearContent();
+      status.textContent = "";
+      window.scrollTo(0, scrollHome);
+      a.focus({ preventScroll:true });
+      return;
+    }
+
+    official.href = url.href;
+    clearContent();
+    status.textContent = l("正在读取 " + index + "…", "Loading " + index + "…");
+    reader.setAttribute("aria-busy", "true");
+    heading.textContent = l(index + " · 题面速览", index + " · Statement preview");
+    window.scrollTo(0, focusedScroller.get(index) ?? Math.max(0, window.scrollY + bar.getBoundingClientRect().top - 12));
+    heading.focus({ preventScroll:true });
+    try {
+      if (warm) await warm.promise;
+      if (id !== generation) return;
+      const root = await load(url, signal);
+      if (id !== generation) return;
+      addSampleCopy(root);
+      content.append(root);
+      const mj = unsafeWindow.MathJax;
+      if (mj?.Hub) mj.Hub.Queue(["Typeset", mj.Hub, root]);
+      else if (mj?.typesetPromise) Promise.resolve(mj.startup?.promise)
+        .then(() => root.isConnected && mj.typesetPromise([root])).catch(console.debug);
+      status.textContent = l("当前速览：" + index, "Previewing " + index);
+    } catch (_) {
+      if (id !== generation) return;
+      status.textContent = l("无法快速加载 " + index, "Could not load " + index);
+      const failure = make("p", "cfm-error",
+        l("原页面可能要求登录、验证或已更改结构。原题和草稿没有改动。请使用上方链接打开原页。",
+          "The site may require sign-in or verification, or its markup changed. Your original page and draft are intact. Use the full-page link above."));
+      const retry = make("button", "cfm-close", l("重试", "Retry"));
+      retry.type = "button";
+      retry.addEventListener("click", () => show(index, false));
+      content.append(failure, retry);
+    } finally {
+      if (id === generation) reader.removeAttribute("aria-busy");
+    }
+  }
+
+  function addSampleCopy(root) {
+    for (const pre of root.querySelectorAll(".sample-tests pre")) {
+      const button = make("button", "cfm-copy", l("复制", "Copy"));
+      button.type = "button";
+      pre.before(button);
+      button.addEventListener("click", () => {
+        const lines = pre.querySelectorAll(":scope > .test-example-line");
+        const lineText = lines.length ? [...lines].map(line => line.textContent).join("\n") :
+          (pre.innerText ?? pre.textContent);
+        try {
+          GM_setClipboard(lineText, "text");
+          button.textContent = l("已复制", "Copied");
+        } catch (_) {
+          button.textContent = l("复制失败", "Copy failed");
+        }
+      });
+    }
+  }
+
+  function addLink(index, url, title) {
+    if (targets.has(index)) return;
+    const a = make("a", "cfm-chip", index);
+    a.href = url.href;
+    a.title = title || index;
+    a.setAttribute("aria-label", title ? index + " · " + title : index);
+    links.append(a);
+    targets.set(index, a);
+    a.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+        void show(index);
+    });
+    a.addEventListener("pointerenter", event => {
+      const connection = navigator.connection;
+      if (event.pointerType !== "mouse" || index === active || navigator.onLine === false ||
+        connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType) ||
+        window.matchMedia?.("(prefers-reduced-data: reduce)")?.matches) return;
+      clearTimeout(warmTimer);
+      const entry = cache.get(url.href);
+      if (entry && Date.now() - entry.at < 60000) return;
+      warmTimer = setTimeout(() => {
+        warming?.controller.abort();
+        const task = { href:url.href, controller:new AbortController() };
+        warming = task;
+        task.promise = load(url, task.controller.signal).catch(() => {}).finally(() => {
+          if (warming === task) warming = undefined;
+        });
+      }, 300);
+    });
+    a.addEventListener("pointerleave", () => clearTimeout(warmTimer));
+  }
+
+  back.addEventListener("click", () => show(route.index));
+  const sync = () => {
+    const index = location.hash.startsWith(marker) ? location.hash.slice(marker.length) : route.index;
+    if (targets.has(index) && index !== active) void show(index, false);
+    else if (!targets.has(index) && active !== route.index) void show(route.index, false);
+  };
+  window.addEventListener("popstate", sync);
+  window.addEventListener("hashchange", sync);
+  const list = new URL(perContest, base);
+  if (locale) list.searchParams.set("locale", locale);
+  const listingLink = make("a", "cfm-open", l("题目列表", "Problem list"));
+  listingLink.href = list.href;
+  bar.append(listingLink);
+  status.textContent = l("正在读取题目列表…", "Loading problem list…");
+  void getDoc(list, new AbortController().signal).then(doc => {
+    for (const link of doc.querySelectorAll(".problems td.id a[href]")) {
+      const url = new URL(link.getAttribute("href"), list);
+      const item = cfModernContestRoute(url);
+      if (url.origin !== base.origin || !item || url.username || url.password ||
+        item.kind !== route.kind || item.contest !== route.contest) continue;
+      url.hash = "";
+      if (locale) url.searchParams.set("locale", locale);
+      const name = link.closest("tr")?.cells[1]?.querySelector("a")?.textContent?.trim();
+      addLink(item.index, url, name);
+    }
+    addLink(route.index, new URL(base.pathname + base.search, base), "");
+    writeActive();
+    status.textContent = "";
+    sync();
+  }).catch(() => {
+    status.textContent = l("列表暂不可用", "Problem list unavailable");
+  });
+  return true;
+}
+const cfModernReaderCSS = `
+  .cfm-reading #sidebar,
+  .cfm-reading #pageContent > :not(.cfm-toolbar,.cfm-reader) {display:none!important}
+  .cfm-reading #pageContent {margin-right:0!important}
+  .cfm-toolbar, .cfm-controls, .cfm-links {display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+  .cfm-toolbar, .cfm-controls {
+    margin-block:12px; padding:10px 12px; border-radius:12px;
+    color:var(--cfm-ink, #192640); background:var(--cfm-panel,#fff);
+    border:1px solid var(--cfm-line,#d7e1f0); line-height:1.35;
+  }
+  .cfm-controls h2 {margin:0 auto 0 0; font-size:1.12em}
+  .cfm-links {gap:5px}
+  .cfm-label {margin-right:4px}
+  .cfm-status {color:var(--cfm-muted,#485875); font-size:.9em; margin-left:auto}
+  .cfm-toolbar .cfm-chip, .cfm-open, .cfm-close, .cfm-copy {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:2em; min-height:30px; box-sizing:border-box; padding:4px 8px;
+    border:1px solid var(--cfm-line,#d7e1f0); border-radius:7px; font:inherit;
+    color:var(--cfm-accent,#234dbb); background:var(--cfm-panel,#fff);
+    text-decoration:none; cursor:pointer;
+  }
+  .cfm-toolbar .cfm-chip[aria-current], .cfm-toolbar .cfm-chip:hover,
+  .cfm-open:hover, .cfm-close:hover, .cfm-copy:hover {
+    color:var(--cfm-accent,#234dbb); background:var(--cfm-active,#e7efff);
+    border-color:currentColor;
+  }
+  .cfm-statement img {max-width:100%; height:auto}
+  .cfm-statement pre {overflow:auto; white-space:pre}
+  .cfm-statement .sample-tests {margin-top:1.5em}
+  .cfm-statement .sample-tests .input, .cfm-statement .sample-tests .output {margin-bottom:1em}
+  .cfm-reader[hidden] {display:none!important}
+  .cfm-error {padding:12px; border-left:3px solid var(--cfm-accent,#234dbb)}
+`;
+
+// END Codeforces Modern fork
+
 function initOnDOMReady() {
   showAnnounce(); // 显示公告
   showWarnMessage(); // 显示警告消息
   initSettingsPanel(); // 加载设置按钮面板
-  initMonacoEditor(); // 初始化monaco编辑器资源
   localizeWebsite(); // 网站本地化替换
   addDependencyStyles(); // 添加一些依赖库的样式
   addI18nStyles(); // 添加包含i18n内容的样式
@@ -21773,7 +22190,7 @@ function initOnDOMReady() {
   ) {
     judgeStatusReplace(); // 评测结果替换
   }
-  if (OJBetter.preference.showSameContestProblems && OJBetter.typeOfPage.is_problem) {
+  if (!cfModernContestReader() && OJBetter.preference.showSameContestProblems && OJBetter.typeOfPage.is_problem) {
     ShowSameContestProblems();//显示同比赛题目列表
   }
 
@@ -21798,7 +22215,8 @@ function initializeInParallel(loadingMessage) {
   if (OJBetter.basic.darkMode == "dark") darkModeStyleAdjustment(); // 黑暗模式额外的处理事件
   if (OJBetter.basic.commentPaging) CommentPagination(); // 评论区分页
   if (OJBetter.translation.comment.transMode == "2") multiChoiceTranslation(); // 选段翻译支持
-  if (OJBetter.monaco.beautifyPreBlocks) beautifyPreBlocksWithMonaco(); // 美化Pre代码块
+  if (OJBetter.monaco.beautifyPreBlocks && (document.querySelector("pre") ||
+      OJBetter.typeOfPage.is_statePage || OJBetter.typeOfPage.is_submissions)) beautifyPreBlocksWithMonaco();
   if (OJBetter.basic.hiddenProblemTag) hiddenProblemTag(); // 隐藏题目问题标签
   if (OJBetter.basic.contestProblemSwitch) {// 题目互相跳转
     if (OJBetter.typeOfPage.is_contest_problem) SetRedirectToProblemset();
@@ -21860,6 +22278,8 @@ async function main() {
 
 // ------------------------------
 // 脚本加载入口
+cfModernStyle();
+cfModernMenu();
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", main);
 } else {
