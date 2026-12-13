@@ -39,14 +39,16 @@ const hostStyles = 'body{margin:0;min-width:650px}#page{min-width:650px}#header{
 const setup = 'window.GM_getValue=(k,v)=>v; window.GM_addStyle=css=>{const s=document.createElement("style");s.textContent=css;document.head.append(s)}; window.GM_setClipboard=s=>document.body.dataset.copied=s; window.unsafeWindow=window; window.OJBetter={typeOfPage:{},localization:{scriptLang:"en"}};';
 const verify = `
   window.addEventListener("error",e=> document.body.dataset.error=e.message);
-  cfModernStyle(); cfModernCommand(); cfModernContestReader();
+  cfModernStyle(); cfModernWorkspace(); cfModernCommand(); cfModernContestReader();
   const page = document.body.dataset.fixture;
   const dark = document.documentElement.hasAttribute("data-theme");
   const $ = s => document.querySelector(s);
   const pass = () => document.body.dataset.passed = "true";
   const hex = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
   document.body.dataset.reportedTheme = hex;
-  if (hex === (dark ? "#0a0a0a" : "#fff") && $(".cfm-command-trigger")) {
+  if (hex === (dark ? "#161c2d" : "#fcfdff") && $(".cfm-command-trigger")) {
+    if (page === "home" && $(".cfm-hero h1") && $(".cfm-hero .cfm-primary").pathname === "/problemset" &&
+      $(".cfm-section-heading h2").textContent === "Community feed" && $(".cfm-hero").nextElementSibling.id === "sidebar") pass();
     if (page === "problemset" && getComputedStyle($(".verdict-accepted")).color !== getComputedStyle($(".verdict-rejected")).color &&
       getComputedStyle($(".datatable")).overflowX === "auto") pass();
     if (page === "submit") {
@@ -101,7 +103,7 @@ const server = http.createServer((req,res)=>{
   const theme = url.searchParams.has("dark") ? ' data-theme="dark"' : '';
   const content = {
     contest: tabs+'<form><textarea id="draft">original draft</textarea></form>'+statement("A"),
-    command: problemset, problemset, submit: submission, blog
+    home:blog, command: problemset, problemset, submit: submission, blog
   }[page];
   if (!content) return res.writeHead(404).end();
   res.end('<!doctype html><html'+theme+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
@@ -126,6 +128,8 @@ server.listen(0,"127.0.0.1",async()=>{
   const origin = "http://127.0.0.1:"+server.address().port;
   const args = ["--headless","--disable-gpu","--disable-background-networking","--virtual-time-budget=3500"];
   const cases = [
+    ["home","/?panel=home","1230,950"],
+    ["home-dark","/?panel=home&dark=1","500,960"],
     ["contest-light","/contest/42/problem/A","1280,960"],
     ["contest-dark","/contest/42/problem/A?dark=1","500,960"],
     ["problemset","/problemset?panel=problemset","1200,720"],
