@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codeforces Better! Modern (DawnMagnet)
 // @namespace    https://github.com/DawnMagnet/OJBetter
-// @version      1.88.1.4
+// @version      1.88.1.5
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -22092,6 +22092,46 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
   .cfm .menu-box { column-gap: 5px; }
   .cfm .menu-box .menu-list li a { padding-inline: 7px; }
 }
+
+
+/* The homepage is a workspace first and a news feed second. */
+.cfm .cfm-hero {
+  clear: both; display: grid; grid-template-columns: minmax(0,1fr) minmax(180px,31%);
+  position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box;
+  margin: 0 0 22px; padding: clamp(23px,3.6vw,42px); border: 1px solid #daddf6;
+  border-radius: 20px; color: var(--foreground);
+  background: radial-gradient(ellipse at right top,#dee2ff 0%,transparent 64%),#fdfdff;
+  box-shadow: 0 6px 24px #232e6710;
+}
+.cfm[data-theme="dark"] .cfm-hero {
+  background: radial-gradient(ellipse at right top,#323d72 0%,transparent 68%),var(--card);
+  border-color: #3c4875;
+}
+.cfm .cfm-hero-content { position: relative; z-index: 1; }
+.cfm .cfm-eyebrow { margin: 0 0 12px; color: var(--cfm-link); font-size: 11px; font-weight: 750; letter-spacing: .13em; }
+.cfm .cfm-hero h1 { margin: 0; font: 740 clamp(28px,4.25vw,49px)/1.14 var(--cfm-font); letter-spacing: -.04em; }
+.cfm .cfm-hero-summary { margin: 12px 0 18px; color: var(--muted-foreground); font-size: 15px; line-height: 1.55; }
+.cfm .cfm-hero-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.cfm .cfm-hero-actions a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 13px; border-radius: 8px;
+  font-size: 13px; font-weight: 650; text-decoration: none; border: 1px solid transparent;
+}
+.cfm .cfm-hero-actions .cfm-primary { background: var(--primary); color: var(--primary-foreground) !important; }
+.cfm .cfm-hero-actions .cfm-secondary { background: var(--card); color: var(--foreground) !important; border-color: var(--border); }
+.cfm .cfm-hero-actions a:hover { filter: brightness(.94); }
+.cfm .cfm-hero-art { position: relative; display: flex; align-items: end; justify-content: center; align-self: center; gap: 10px; height: 132px; }
+.cfm .cfm-hero-art::before {
+  content: ""; position: absolute; inset: -26px -20px; opacity: .35; z-index: -1;
+  background-image: linear-gradient(to right,#7d8abd46 1px,transparent 1px),linear-gradient(to bottom,#7d8abd46 1px,transparent 1px);
+  background-size: 22px 22px; mask-image: radial-gradient(ellipse,#000 18%,transparent 72%);
+}
+.cfm .cfm-hero-art span { width: clamp(22px,3.5vw,46px); border-radius: 8px 8px 3px 3px; }
+.cfm .cfm-bar-1 { height: 46%; background: #8c94ed; }
+.cfm .cfm-bar-2 { height: 86%; background: #535ad2; }
+.cfm .cfm-bar-3 { height: 62%; background: #b0b7fa; }
+.cfm .cfm-section-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin-block: 0 13px; }
+.cfm .cfm-section-heading :is(h1,h2) { margin: 0; font: 720 clamp(19px,2.4vw,27px)/1.2 var(--cfm-font); letter-spacing: -.026em; }
+.cfm .cfm-section-heading span { color: var(--muted-foreground); font-size: 12px; }
 `;
 // END embedded Codeforces theme (generated)
 
@@ -22100,6 +22140,7 @@ function cfModernStyle() {
   document.documentElement.classList.add("cfm");
   GM_addStyle(cfModernThemeCSS);
 }
+
 
 
 
@@ -22132,6 +22173,58 @@ function cfModernWorkspace() {
   if (search?.querySelector("input:not([type=hidden])")) {
     const item = search.closest(".search, .search-form, .search-box") || search;
     item.classList.add("cfm-site-search");
+  }
+  const route = location.pathname.replace(/\/+$/, "") || "/";
+  const kind = route === "/" ? "home" :
+    /\/problem\/[^/]+$/.test(route) || /\/problemset\/problem\//.test(route) ? "problem" :
+    route === "/problemset" ? "problemset" :
+    route === "/contests" || route === "/gyms" ? "contests" : "";
+  if (!kind) return;
+  document.documentElement.dataset.cfmSurface = kind;
+  if (kind === "problem" || main.querySelector(":scope > .cfm-section-heading")) return;
+
+  const knownLinks = new Map();
+  for (const link of menu.querySelectorAll("a[href]")) {
+    const url = new URL(link.href);
+    if (url.origin === location.origin && !url.search && !url.hash) knownLinks.set(url.pathname,url.href);
+  }
+  const heading = el("div","cfm-section-heading");
+  if (kind === "home" && knownLinks.has("/problemset") && knownLinks.has("/contests")) {
+    const hero = el("section","cfm-hero");
+    const content = el("div","cfm-hero-content");
+    const intro = el("p","cfm-eyebrow",t("CODEFORCES / 竞赛工作台","CODEFORCES / CONTEST WORKSPACE"));
+    const title = el("h1","",t("下一题，从这里开始。","Find your next problem."));
+    const desc = el("p","cfm-hero-summary",t("练习算法、查看比赛日程，或读一篇社区题解。","Practice algorithms, find upcoming rounds, and read what the community is solving."));
+    const actions = el("div","cfm-hero-actions");
+    for (const [href, name, cls] of [
+      ["/problemset", t("浏览题库","Explore problems"),"cfm-primary"],
+      ["/contests", t("查看比赛","Browse contests"),"cfm-secondary"],
+    ]) {
+      const link = el("a",cls,name);
+      link.href = knownLinks.get(href);
+      actions.append(link);
+    }
+    content.append(intro,title,desc,actions);
+    const art = el("div","cfm-hero-art");
+    art.setAttribute("aria-hidden","true");
+    for (let i = 1; i <= 3; i++) art.append(el("span","cfm-bar-"+i));
+    hero.append(content,art);
+    const sidebar = document.getElementById("sidebar");
+    const parent = main.parentElement;
+    const anchor = sidebar?.parentElement === parent &&
+      sidebar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING ? sidebar : main;
+    parent.insertBefore(hero,anchor);
+    heading.append(el("h2","",t("社区动态","Community feed")),el("span","",t("公告 · 题解 · 讨论","Announcements · Editorials · Discussion")));
+  } else if (kind === "problemset") {
+    heading.append(el("h1","",t("题库","Problemset")),el("span","",t("按标签和难度挑选下一题","Choose a problem by topic or difficulty")));
+  } else if (kind === "contests") {
+    heading.append(el("h1","",route === "/gyms" ? t("训练营","Gym") : t("比赛","Contests")),
+      el("span","",t("查看进行中、即将开始和已经结束的比赛","Browse live, upcoming, and past rounds")));
+  }
+  // Do not duplicate accessible names if the host already supplies a page title.
+  if (heading.children.length && (kind === "home" || !main.querySelector(":scope > h1, :scope > .caption, :scope > h2"))) {
+    main.prepend(heading);
+  /* no extra heading */
   }
 }
 
