@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codeforces Better! Modern (DawnMagnet)
 // @namespace    https://github.com/DawnMagnet/OJBetter
-// @version      1.88.1.12
+// @version      1.88.1.13
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -22288,6 +22288,32 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
   }
   .cfm .cfm-hero-actions a { border-color: ButtonText; }
 }
+
+
+/* Keep the legacy search in an explicitly sized grid cell. Some Codeforces
+   layouts wrap the original form in a float that cannot be sized reliably. */
+.cfm .menu-box.cfm-nav-ready {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(124px,178px);
+  align-items: center; gap: 5px 10px; box-sizing: border-box; min-height: 44px;
+  height: auto !important; padding: 5px 8px !important; margin-bottom: 14px;
+}
+.cfm .cfm-nav-ready > .menu-list-container { min-width: 0; margin: 0 !important; }
+.cfm .cfm-nav-ready > .cfm-search-slot { align-self: center; min-width: 0; }
+.cfm .cfm-nav-ready .cfm-search-slot :is(.cfm-site-search,form) {
+  display: flex; align-items: center; position: static !important; float: none !important;
+  flex: none; box-sizing: border-box; width: 100% !important; height: 31px !important; min-height: 0;
+  margin: 0 !important; padding: 0 !important;
+}
+.cfm .cfm-nav-ready .cfm-search-slot input:is([type=text],[type=search],:not([type])) {
+  box-sizing: border-box; display: block; flex: 1; width: 100% !important; height: 30px !important; min-height: 0;
+  margin: 0 !important; padding: 4px 8px !important; border-radius: 7px; background-image: none !important;
+}
+.cfm:not([data-theme="dark"]) #header .cfm-brand img { mix-blend-mode: multiply; }
+.cfm .menu-box.cfm-nav-ready + .cfm-hero { margin-top: 0; }
+@media (max-width: 610px) {
+  .cfm .menu-box.cfm-nav-ready { grid-template-columns: minmax(0,1fr); }
+  .cfm .cfm-nav-ready > .cfm-search-slot { max-width: none; width: 100%; }
+}
 `;
 // END embedded Codeforces theme (generated)
 
@@ -22328,8 +22354,19 @@ function cfModernWorkspace() {
   const search = menu.querySelector("form");
   const query = search?.querySelector("input[type=search],input[type=text],input:not([type])");
   if (query) {
-    const item = search.closest(".search, .search-form, .search-box") || search;
+    // Move the original form or its immediate native wrapper, not a copy.
+    // The form action, name/value pairs and bound listeners stay intact.
+    const layout = menu.querySelector(":scope > .menu-list-container");
+    const wrapper = search.closest(".search, .search-form, .search-box");
+    const item = wrapper && wrapper !== menu && !wrapper.contains(layout) ? wrapper : search;
     item.classList.add("cfm-site-search");
+    if (layout && !item.closest(".cfm-search-slot")) {
+      const slot = el("div","cfm-search-slot");
+      item.before(slot);
+      slot.append(item);
+      if (slot.parentElement !== menu) menu.append(slot);
+      menu.classList.add("cfm-nav-ready");
+    }
     if (!query.placeholder) query.placeholder = t("站内搜索","Search Codeforces");
     if (!query.getAttribute("aria-label") && !query.labels?.length) {
       query.setAttribute("aria-label", t("站内搜索","Search Codeforces"));
