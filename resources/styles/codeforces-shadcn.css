@@ -529,3 +529,23 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
 @media (prefers-reduced-motion: reduce) {
   .cfm .cfm-command-trigger { transition: none; }
 }
+
+
+/* Final pass: clear affordances on both themes and high-contrast systems. */
+.cfm .cfm-hero-actions a:focus-visible, .cfm .cfm-command-trigger:focus-visible {
+  outline: 2px solid var(--ring) !important; outline-offset: 3px;
+}
+.cfm .cfm-toolbar [aria-current="true"] { font-weight: 720; border-color: var(--primary); }
+.cfm .cfm-toolbar .cfm-status { font-size: 12px; }
+.cfm .cfm-toolbar .cfm-label { font-size: 13px; }
+.cfm .cfm-controls .cfm-open { text-decoration: none; }
+.cfm #footer { font-size: 12px; }
+.cfm #header .cfm-brand { text-decoration: none; }
+.cfm .menu-box .cfm-site-search input:not([type=hidden]):not([type=image]):not([type=submit]) { background-color: var(--background); }
+@media (forced-colors: active) {
+  .cfm .cfm-hero-art { display: none; }
+  .cfm .cfm-toolbar [aria-current], .cfm .menu-list li.current a {
+    outline: 2px solid Highlight; outline-offset: -2px;
+  }
+  .cfm .cfm-hero-actions a { border-color: ButtonText; }
+}

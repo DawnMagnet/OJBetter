@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codeforces Better! Modern (DawnMagnet)
 // @namespace    https://github.com/DawnMagnet/OJBetter
-// @version      1.88.1.11
+// @version      1.88.1.12
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -22268,6 +22268,26 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
 @media (prefers-reduced-motion: reduce) {
   .cfm .cfm-command-trigger { transition: none; }
 }
+
+
+/* Final pass: clear affordances on both themes and high-contrast systems. */
+.cfm .cfm-hero-actions a:focus-visible, .cfm .cfm-command-trigger:focus-visible {
+  outline: 2px solid var(--ring) !important; outline-offset: 3px;
+}
+.cfm .cfm-toolbar [aria-current="true"] { font-weight: 720; border-color: var(--primary); }
+.cfm .cfm-toolbar .cfm-status { font-size: 12px; }
+.cfm .cfm-toolbar .cfm-label { font-size: 13px; }
+.cfm .cfm-controls .cfm-open { text-decoration: none; }
+.cfm #footer { font-size: 12px; }
+.cfm #header .cfm-brand { text-decoration: none; }
+.cfm .menu-box .cfm-site-search input:not([type=hidden]):not([type=image]):not([type=submit]) { background-color: var(--background); }
+@media (forced-colors: active) {
+  .cfm .cfm-hero-art { display: none; }
+  .cfm .cfm-toolbar [aria-current], .cfm .menu-list li.current a {
+    outline: 2px solid Highlight; outline-offset: -2px;
+  }
+  .cfm .cfm-hero-actions a { border-color: ButtonText; }
+}
 `;
 // END embedded Codeforces theme (generated)
 
@@ -22306,9 +22326,14 @@ function cfModernWorkspace() {
   }
   // Keep the native search but place it in the same bar as the navigation.
   const search = menu.querySelector("form");
-  if (search?.querySelector("input:not([type=hidden])")) {
+  const query = search?.querySelector("input[type=search],input[type=text],input:not([type])");
+  if (query) {
     const item = search.closest(".search, .search-form, .search-box") || search;
     item.classList.add("cfm-site-search");
+    if (!query.placeholder) query.placeholder = t("站内搜索","Search Codeforces");
+    if (!query.getAttribute("aria-label") && !query.labels?.length) {
+      query.setAttribute("aria-label", t("站内搜索","Search Codeforces"));
+    }
   }
   const route = location.pathname.replace(/\/+$/, "") || "/";
   const kind = route === "/" ? "home" :
@@ -22360,7 +22385,6 @@ function cfModernWorkspace() {
   // Do not duplicate accessible names if the host already supplies a page title.
   if (heading.children.length && (kind === "home" || !main.querySelector(":scope > h1, :scope > .caption, :scope > h2"))) {
     main.prepend(heading);
-  /* no extra heading */
   }
 }
 
