@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codeforces Better! Modern (DawnMagnet)
 // @namespace    https://github.com/DawnMagnet/OJBetter
-// @version      1.88.1.3
+// @version      1.88.1.4
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -22059,6 +22059,39 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
 .cfm #pageContent :is(h1,h2,h3) { color: var(--foreground); }
 .cfm #pageContent :is(a:link,a:visited):not([class*="user-"],[class*="rated-user"],.cfm-chip,.cfm-primary,.cfm-secondary,.cfm-open) { color: var(--cfm-link); }
 .cfm #pageContent :is(.ttypography,.problem-statement,.cfm-statement) { font-size: 15px; }
+
+
+/* Top bar and navigation: one baseline, not independently floating boxes. */
+.cfm #header { position: relative; box-sizing: border-box; min-height: 70px; height: auto; padding: 15px 0; margin: 0; }
+.cfm #header .cfm-brand { display: inline-flex; align-items: center; }
+.cfm #header .cfm-brand img { width: clamp(148px,17vw,215px); height: auto; }
+.cfm #header :is(.lang-chooser,.enter-or-register-box) { color: var(--muted-foreground); font-size: 13px; }
+.cfm #header .OJBetter_setting { min-height: 29px; margin-inline: 4px; font-size: 12px; }
+.cfm #header .cfm-command-trigger {
+  position: absolute; top: 50%; left: 48%; transform: translate(-50%,-50%);
+  min-height: 35px; min-width: min(22vw,245px); justify-content: space-between;
+  background: var(--card); color: var(--muted-foreground); padding-inline: 11px; margin: 0;
+}
+.cfm #header .cfm-command-trigger kbd { margin-left: 8px; white-space: nowrap; }
+.cfm #body { margin-top: 0; }
+.cfm .menu-box {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; height: auto;
+  position: relative; margin: 12px 0 18px; padding: 5px 7px; overflow: visible;
+}
+.cfm .menu-box .menu-list-container { float: none; flex: 1; min-width: 0; }
+.cfm .menu-box ul.menu-list { margin: 0; padding: 0; gap: 3px; }
+.cfm .menu-box .menu-list li { margin: 0; padding: 0; }
+.cfm .menu-box .menu-list li a { padding-inline: 9px; min-height: 32px; font-size: 13px; white-space: nowrap; }
+.cfm .menu-box :is(.cfm-site-search, .search) { float: none; position: static; flex: 0 0 min(17vw,185px); margin: 0 3px 0 auto; }
+.cfm .menu-box :is(.cfm-site-search, .search) input:not([type=hidden]):not([type=image]):not([type=submit]) {
+  box-sizing: border-box; width: 100%; min-width: 0; height: 32px; padding-inline: 9px; font-size: 13px;
+}
+.cfm .menu-box::after, .cfm .menu-box > .clear { display: none; }
+@media (max-width: 900px) {
+  .cfm #header .cfm-command-trigger { position: static; transform: none; margin: 5px 0 0 8px; min-width: auto; }
+  .cfm .menu-box { column-gap: 5px; }
+  .cfm .menu-box .menu-list li a { padding-inline: 7px; }
+}
 `;
 // END embedded Codeforces theme (generated)
 
@@ -22068,6 +22101,39 @@ function cfModernStyle() {
   GM_addStyle(cfModernThemeCSS);
 }
 
+
+
+function cfModernWorkspace() {
+  if (!document.documentElement.classList.contains("cfm")) return;
+  const header = document.getElementById("header");
+  const main = document.getElementById("pageContent");
+  const menu = document.querySelector(".menu-box");
+  if (!main || !menu) return;
+  const cn = String(OJBetter.localization.scriptLang ?? "").startsWith("zh");
+  const t = (zh, en) => cn ? zh : en;
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+  if (header) {
+    const logo = [...header.querySelectorAll("a > img")].find(img =>
+      /codeforces/i.test(img.alt + " " + (img.getAttribute("src") || "")) &&
+      !img.closest(".lang-chooser"));
+    logo?.closest("a")?.classList.add("cfm-brand");
+    for (const button of header.querySelectorAll(".OJBetter_setting")) {
+      button.textContent = t("界面设置","Settings");
+      button.setAttribute("aria-label", t("Codeforces Better 设置","Codeforces Better settings"));
+    }
+  }
+  // Keep the native search but place it in the same bar as the navigation.
+  const search = menu.querySelector("form");
+  if (search?.querySelector("input:not([type=hidden])")) {
+    const item = search.closest(".search, .search-form, .search-box") || search;
+    item.classList.add("cfm-site-search");
+  }
+}
 
 function cfModernCommand() {
   if (!document.documentElement.classList.contains("cfm")) return;
@@ -22582,6 +22648,7 @@ function initOnDOMReady() {
   ) {
     judgeStatusReplace(); // 评测结果替换
   }
+  cfModernWorkspace();
   cfModernCommand();
   if (!cfModernContestReader() && OJBetter.preference.showSameContestProblems && OJBetter.typeOfPage.is_problem) {
     ShowSameContestProblems();//显示同比赛题目列表
