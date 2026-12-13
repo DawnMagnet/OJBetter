@@ -393,3 +393,24 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
 .cfm .cfm-section-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin-block: 0 13px; }
 .cfm .cfm-section-heading :is(h1,h2) { margin: 0; font: 720 clamp(19px,2.4vw,27px)/1.2 var(--cfm-font); letter-spacing: -.026em; }
 .cfm .cfm-section-heading span { color: var(--muted-foreground); font-size: 12px; }
+
+
+/* Editorial treatment. Leave the original article, links, votes and comments in place. */
+.cfm #pageContent .topic {
+  padding: clamp(16px,2.2vw,28px); margin-bottom: 18px; border-radius: 16px;
+  border: 1px solid var(--border); box-shadow: var(--cfm-shadow);
+}
+.cfm #pageContent .topic .title { margin: 0 0 6px; font: 700 clamp(19px,2.5vw,28px)/1.21 var(--cfm-font); letter-spacing: -.024em; }
+.cfm #pageContent .topic .title a:not([class*="user-"]) { color: var(--foreground) !important; text-decoration: none; }
+.cfm #pageContent .topic .title a:hover { color: var(--cfm-link) !important; text-decoration: underline; }
+.cfm #pageContent .topic .info { color: var(--muted-foreground) !important; font-size: 12px; margin-block: 3px 12px; }
+.cfm #pageContent .ttypography { color: var(--foreground); font: 400 15px/1.7 var(--cfm-font); overflow-wrap: break-word; }
+.cfm #pageContent .ttypography p { margin-block: .65em 1em; }
+.cfm #pageContent .ttypography img { border-radius: 8px; }
+.cfm #pageContent .topic :is(.bottom-links,.edit, .information) { border-color: var(--border); }
+.cfm #pageContent .ttypography :is(h2,h3) { margin-block: 1.2em .45em; font-weight: 700; }
+.cfm #pageContent .ttypography h2 { font-size: 21px; }
+.cfm #pageContent .ttypography h3 { font-size: 17px; }
+.cfm .comments .comment-table { background: var(--card); margin-block: 7px; }
+.cfm .comments .comment-table > tbody > tr > td { padding: 7px 10px; }
+.cfm .comments .comment-table .ttypography { font-size: 14px; }
