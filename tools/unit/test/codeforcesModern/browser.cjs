@@ -20,7 +20,7 @@ const menu = '<nav class="menu-box"><div class="menu-list-container"><ul class="
   '<li><a href="/groups">Groups</a></li><li><a href="/ratings">Rating</a></li><li><a href="/logout">Sign out</a></li></ul></div></nav>';
 const tabs = '<nav class="second-level-menu"><ul class="second-level-menu-list"><li class="current"><a href="/contest/42">Problems</a></li>' +
   '<li><a href="/contest/42/submit">Submit</a></li><li><a href="/contest/42/my">My submissions</a></li>' +
-  '<li><a href="/contest/42/standings">Standings</a></li></ul></nav>';
+  '<li><a href="/contest/42/standings">Standings and practice scoreboard</a></li><li class="backLava" style="width:80px;background:#aaa">Sliding bar</li></ul></nav>';
 const problemset = '<h1>Problemset</h1><div class="datatable"><table class="problems"><thead><tr><th>#</th><th>Problem</th><th>Tags</th><th>Status</th></tr></thead><tbody>' +
   ['Prefix Sums','Find the Pair','Connected Components','Directed Paths'].map((title,i) =>
     '<tr><td><a href="/problemset/problem/42/'+"ABCD"[i]+'">42'+"ABCD"[i]+'</a></td><td>'+title+'</td><td><span class="tag-box">'+
@@ -33,6 +33,7 @@ const submission = '<h1>Submit solution</h1><form class="roundbox" id="native-su
   '<dialog class="OJBetter_setting_menu" id="fixture-settings"><h2>Codeforces Better settings</h2><label><input type="checkbox" checked> Enable fast problem reader</label></dialog>';
 const blog = '<div class="topic"><div class="title">Round #42 · Editorial</div><div class="ttypography"><p>Welcome to the editorial.</p><blockquote>Start with the invariant.</blockquote><pre>prefix[i + 1] = prefix[i] + a[i];</pre></div></div>' +
   '<div class="comments"><article class="comment-table"><div class="info"><a class="user-red" style="color:#e00000" href="/profile/Tester">Tester</a> · today</div><p>Thanks for the explanation.</p></article></div>';
+const longStatement = n => statement(n).replace("<p>Given", '<p style="height:1300px">Given');
 const sidebar = '<aside id="sidebar"><section class="sidebox roundbox"><div class="caption">Contest #42</div><p style="padding-inline:1rem">Practice workspace</p></section></aside>';
 const hostStyles = 'body{margin:0;min-width:650px}#page{min-width:650px}#header{padding:18px 0;height:62px}#header strong{font-size:23px}#sidebar{float:right;width:225px}#pageContent{margin-right:250px}' +
   '.menu-list,.second-level-menu-list{list-style:none;margin:0;padding:0}.menu-list li,.second-level-menu-list li{display:inline-block}a{color:inherit}.topic,.comment-table{padding:1rem}';
@@ -70,7 +71,22 @@ const verify = `
         if (document.activeElement === $(".cfm-command-list a")) pass();
       }
     }
-    if (page === "contest") {
+        if (page === "contest" || page === "landing") {
+      const rail = $(".cfm-toolbar");
+      const main = $("#pageContent");
+      const tabs = $(".second-level-menu-list");
+      const desktop = innerWidth > 720;
+      const unobstructed = getComputedStyle($(".backLava")).display === "none" &&
+        getComputedStyle(tabs).overflowX === "visible" &&
+        [...tabs.querySelectorAll("li a")].every(a => a.getBoundingClientRect().right <= tabs.getBoundingClientRect().right + 1);
+      const aligned = desktop ? rail.getBoundingClientRect().right < main.getBoundingClientRect().left &&
+        getComputedStyle(rail).position === "sticky" : rail.getBoundingClientRect().bottom <= main.getBoundingClientRect().top;
+      const scrollbarFree = document.documentElement.scrollWidth <= innerWidth;
+      if (page === "contest" && desktop) {
+        window.scrollTo(0,300);
+        if (Math.round(rail.getBoundingClientRect().top) !== 12) document.body.dataset.sticky = "failed";
+        window.scrollTo(0,0);
+      }
       const begin = setInterval(() => {
         if (!document.querySelector('.cfm-chip[href$="/B"]')) return;
         clearInterval(begin);
@@ -87,8 +103,8 @@ const verify = `
         if (!active) return;
         clearInterval(check);
         $(".cfm-copy").click();
-        if (active.textContent.startsWith("B.") && $("#draft").value === "original draft" &&
-          document.body.dataset.copied.includes("5 2") && getComputedStyle($("#draft").parentElement).display === "none" &&
+        if (active.textContent.startsWith("B.") && (page === "landing" || $("#draft").value === "original draft") && aligned && unobstructed && scrollbarFree && !document.body.dataset.sticky &&
+          document.body.dataset.copied.includes("5 2") && getComputedStyle(page === "landing" ? $(".problems") : $("#draft").parentElement).display === "none" &&
           !$(".cfm-command").open && performance.getEntriesByType("navigation").length === 1) pass();
       },25);
     }
@@ -97,12 +113,13 @@ const verify = `
 const server = http.createServer((req,res)=>{
   const url = new URL(req.url,"http://localhost");
   res.setHeader("Content-Type","text/html; charset=utf-8");
-  if (url.pathname === "/contest/42") return res.end(listing);
-  if (url.pathname === "/contest/42/problem/B") return res.end('<div id="pageContent">'+statement("B")+'</div>');
+  if (url.pathname === "/contest/42" && !url.searchParams.has("panel")) return res.end(listing);
+  if (/^\/contest\/42\/problem\/[B-E]$/.test(url.pathname)) return res.end('<div id="pageContent">'+statement(url.pathname.at(-1))+'</div>');
   const page = url.searchParams.get("panel") || "contest";
   const theme = url.searchParams.has("dark") ? ' data-theme="dark"' : '';
   const content = {
-    contest: tabs+'<form><textarea id="draft">original draft</textarea></form>'+statement("A"),
+    contest: tabs+'<form><textarea id="draft">original draft</textarea></form>'+longStatement("A"),
+    landing:tabs+listing,
     home:blog, command: problemset, problemset, submit: submission, blog
   }[page];
   if (!content) return res.writeHead(404).end();
@@ -132,6 +149,7 @@ server.listen(0,"127.0.0.1",async()=>{
     ["home-dark","/?panel=home&dark=1","500,960"],
     ["contest-light","/contest/42/problem/A","1280,960"],
     ["contest-dark","/contest/42/problem/A?dark=1","500,960"],
+    ["landing","/contest/42?panel=landing","1120,830"],
     ["problemset","/problemset?panel=problemset","1200,720"],
     ["submit","/contest/42/submit?panel=submit&dark=1","1200,820"],
     ["blog","/blog/entry/1?panel=blog","1200,720"],
