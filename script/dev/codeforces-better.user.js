@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codeforces Better! Modern (DawnMagnet)
 // @namespace    https://github.com/DawnMagnet/OJBetter
-// @version      1.88.1.2
+// @version      1.88.1.14
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -5957,7 +5957,7 @@ async function getLocalizeWebsiteJson(localizationLanguage) {
  * 网站本地化替换
  * @returns
  */
-async function localizeWebsite() {
+async function localizeWebsite(bundledRules) {
   if (OJBetter.localization.websiteLang === "initial") return;
 
   // 设置网页语言
@@ -5965,7 +5965,7 @@ async function localizeWebsite() {
   htmlTag.setAttribute("lang", OJBetter.localization.websiteLang);
 
   // 获取网站本地化的数据
-  var subs = await getLocalizeWebsiteJson(OJBetter.localization.websiteLang);
+  var subs = bundledRules ?? await getLocalizeWebsiteJson(OJBetter.localization.websiteLang);
 
   /**
    * 文本节点遍历替换
@@ -21706,6 +21706,11 @@ async function ensureJQueryIsLoaded(retryDelay = 50) {
  */
 async function loadRequiredFunctions() {
   await initVar(); // 初始化全局变量
+  if (OJBetter.localization.websiteLang === "zh") {
+    try { await localizeWebsite(cfModernChineseRules); }
+    catch (error) { console.warn("Codeforces localization failed", error); }
+    finally { cfModernRevealLocale(); }
+  }
   return Promise.allSettled([
     initDB().then(() => OJB_migrateOjbBlockTranslationCache()), // 连接数据库并执行一次性缓存迁移
     initI18next(), // i18next初始化
@@ -21719,6 +21724,1121 @@ async function loadRequiredFunctions() {
  * DOM加载后即可执行
  */
 // BEGIN Codeforces Modern fork
+// BEGIN embedded Chinese website rules (generated)
+const cfModernChineseRules = {
+  "version": "1.0.2",
+  "commonReplacements": {
+    ".datatable": {
+      "class": [
+        ".datatable"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Virtual participation »": "参加虚拟重现赛 »",
+        "Enter »": "进入 »",
+        "Current standings": "当前榜单",
+        "Final standings": "最终榜单",
+        "Preliminary results": "初步结果",
+        "open hacking:": "开放黑客攻击中",
+        "School/University/City/Region Championship": "学校/大学/城市/区域比赛",
+        "Official School Contest": "学校官方比赛",
+        "Training Contest": "训练赛",
+        "Training Camp Contest": "训练营比赛",
+        "Official ICPC Contest": "ICPC官方比赛",
+        "Official International Personal Contest": "官方国际个人赛",
+        "China": "中国",
+        "Statements": "题目描述",
+        "in Chinese": "中文",
+        "Trainings": "训练",
+        "Prepared by": "编写人",
+        "Current or upcoming contests": "当前或即将举行的比赛",
+        "Rating: users participated in recent 6 months": "评级：最近 6 个月有参与的用户",
+        "Past contests": "过去的比赛",
+        "Exclusions": "排除",
+        "Before start": "距比赛开始还有",
+        "Before registration": "距报名开始还有",
+        "Until closing ": "距报名结束还有",
+        "Before extra registration": "额外报名还未开始",
+        "Register »": "报名 »",
+        "Registration completed": "已报名",
+        "Registration closed": "报名已结束",
+        "Problems\n": "问题集",
+        "My Submissions": "我的提交",
+        "Standings": "榜单",
+        "Questions about problems": "关于问题的提问",
+        "Contest status": "比赛状态",
+        "Invited users": "邀请的用户",
+        "Invitation links": "邀请链接",
+        "API keys": "API密钥"
+      }
+    },
+    ".first-row": {
+      "class": [
+        ".first-row",
+        ".datatable .top"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "When": "提交时间",
+        "Who": "提交者",
+        "Problem": "问题",
+        "Lang": "语言",
+        "Verdict": "判题状态",
+        "Time": "时间",
+        "Memory": "内存",
+        "Author": "提交者",
+        "Sent": "提交时间",
+        "Judged": "判题时间",
+        "Name": "比赛名称",
+        "Writers": "编写者",
+        "Start": "开始时间",
+        "Length": "持续时长"
+      }
+    },
+    ".problems": {
+      "class": [
+        ".datatable .problems",
+        ".datatable .status-small"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "进入": "Enter",
+        "题目描述": "Statements",
+        "训练": "Trainings",
+        "问题集": "Problems",
+        "榜单": "Standings"
+      }
+    },
+    ".menu-list.main-menu-list": {
+      "class": [
+        ".menu-list.main-menu-list"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Home": "主页",
+        "Top": "热门",
+        "Catalog": "指南目录",
+        "Contests": "比赛",
+        "Gym": "训练营",
+        "Problemset": "题库",
+        "Groups": "团体",
+        "Rating": "排行榜",
+        "Edu": "培训",
+        "Calendar": "日历",
+        "ICPC Challenge": "ICPC挑战赛",
+        "Help": "帮助"
+      }
+    },
+    ".nav-links": {
+      "class": [
+        ".nav-links"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Settings": "设置",
+        "Blog": "博客",
+        "Teams": "队伍",
+        "Submissions": "提交记录",
+        "Favourites": "收藏",
+        "Problemsetting": "参与编写的问题",
+        "Groups": "团体",
+        "Propose a contest/problems": "提议比赛/题目",
+        "Talks": "私信",
+        "Contests": "比赛"
+      }
+    },
+    ".contest-state-phase": {
+      "class": [
+        ".contest-state-phase"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Before contest": "即将进行的比赛",
+        "Contest is running": "比赛进行中",
+        "Registration is running": "报名进行中"
+      }
+    },
+    ".notice": {
+      "class": [
+        ".notice"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "has extra registration": "有额外的报名时期",
+        "If you are late to register in 5 minutes before the start, you can register later during the extra registration. Extra registration opens 10 minutes after the contest starts and lasts 25 minutes.": "如果您在比赛开始前5分钟前还未报名，您可以在额外的报名期间稍后报名。额外的报名将在比赛开始后10分钟开放，并持续25分钟。",
+        "in timezone ([^)]*)": "$1 时区",
+        "Contest will be available for virtual participation when over. Leave this field blank to allow virtual participation at any time": "比赛结束后将允许虚拟参赛。将此字段留空以允许随时进行虚拟参赛",
+        "Contest duration in minutes": "比赛持续时间（分钟）",
+        "or choose": "或选择",
+        "Standings freeze period in minutes": "榜单冻结时间（分钟）",
+        "Time when final results are available": "最终结果可用时间",
+        "Is it allowed to solve contest problems unofficially after the end": "比赛结束后是否允许非官方解决比赛问题",
+        "Is it allowed to run contest as virtual after the end": "比赛结束后是否允许虚拟参赛",
+        "Is it allowed participate in contest out of competition": "是否允许非竞赛参赛",
+        "Are participants allowed to register for the contest themselves": "是否允许参赛者自行报名",
+        "Can non-registered users and anonyms view contest standings, problems and other statistics": "是否允许未注册用户和匿名用户查看比赛榜单、问题和其他统计信息",
+        "If unchecked they will view only personal status": "如果未选中，他们将只能查看个人状态",
+        "To manage allowed program languages": "管理允许的编程语言",
+        "The system will automatically adjust time limits for some languages. Recommended for use only for educational purpose.": "系统将自动调整某些语言的时间限制。仅建议用于教育目的。",
+        "Check it if you want to allow contestants view statements": "如果允许参赛者查看题目描述，请勾选此项",
+        "Check it if contestants can view standings": "如果允许参赛者查看榜单，请勾选此项",
+        "Where the contest was held originally": "比赛原本举办的地点",
+        "Official contest site URL": "官方比赛网站URL",
+        "Enter a name for your new API key. It should describe what this key is used for.": "为您的新API密钥输入一个名称。它应该描述这个密钥的用途。",
+        "Enter your account password to confirm access. If you do not have password, logout and use password recovery feature.": "输入您的账户密码以确认访问。如果您没有密码，请注销并使用密码恢复功能。"
+      }
+    },
+    ".propertyLinks": {
+      "class": [
+        ".propertyLinks"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Rating": "等级分",
+        "Contribution": "贡献"
+      }
+    },
+    ".contests-table": {
+      "class": [
+        ".contests-table"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Contest history": "比赛历史"
+      }
+    },
+    ".roundbox.sidebox.borderTopRound": {
+      "class": [
+        ".roundbox.sidebox.borderTopRound"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Register now": "现在报名",
+        "No tag edit access": "没有标签编辑权限",
+        "Problem:": "问题:",
+        "Verdict:": "判题状态:",
+        "Language:": "语言:",
+        "Test:": "测试点数量:",
+        "Participant": "参赛者",
+        "Choose file:": "选择文件:",
+        "Want to solve the contest problems after the official contest ends\\? Just register for practice and you will be able to submit solutions.": "想在正式比赛结束后解决比赛问题吗？只需登录或注册账号，您就可以提交代码。",
+        "The package for this problem was not updated by the problem writer or Codeforces administration after we've upgraded the judging servers. To adjust the time limit constraint, a solution execution time will be multiplied by 2. For example, if your solution works for 400 ms on judging servers, then the value 800 ms will be displayed and used to determine the verdict.": "这个题目的数据包未在我们升级评测服务器后由出题人或Codeforces管理团队更新。为了调整时间限制的约束，一个解答的执行时间将被乘以2。例如，如果你的解答在评测服务器上运行了400毫秒，那么将显示并使用800毫秒的值来确定结果。",
+        "Virtual contest is a way to take part in past contest, as close as possible to participation on time. It is supported only ICPC mode for virtual contests.": "虚拟比赛是一种参加过去比赛的方式，尽可能接近实时参赛。目前只支持ICPC模式的虚拟赛事。",
+        "If you've seen these problems, a virtual contest is not for you - solve these problems in the archive.": "如果你已经看过这些题目，虚拟赛事就不适合你——应该在题库中解决这些题目。",
+        "If you just want to solve some problem from a contest, a virtual contest is not for you - solve this problem in the archive.": "如果你只是想解决比赛中的某个问题，虚拟赛事也不适合你——应该在题库中解决这个问题。",
+        "Never use someone else's code, read the tutorials or communicate with other person during a virtual contest.": "在虚拟比赛期间，切勿使用别人的代码，阅读题解或与他人交流。",
+        "You can clone this contest to a mashup.": "您可以将此比赛克隆到混搭比赛中。",
+        "Mashup is a special type of training contest, which consists of public problems from past Codeforces rounds. Also it is possible to add": "混搭是一种特殊类型的训练比赛，由过去Codeforces比赛的公开问题组成。还可以添加",
+        "problems to mashup contest.": "问题到混搭比赛。",
+        "Such contests can not be made public, they are only for personal training purpose. Also it is allowed to add mashups to groups. To specify additional information about mashup contest, use Gym contest edit form.": "这样的比赛不能公开，只用于个人训练目的。还可以将混搭添加到团体中。要指定有关混搭比赛的其他信息，请使用训练营比赛编辑表单。"
+      }
+    },
+    ".roundbox.sidebox.virtual-contests.borderTopRound": {
+      "class": [
+        ".roundbox.sidebox.virtual-contests.borderTopRound"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Contest": "比赛名称",
+        "Time": "开始时间",
+        "Enter »": "进入 »"
+      }
+    },
+    ".roundbox.sidebox.top-contributed.borderTopRound": {
+      "class": [
+        ".roundbox.sidebox.top-contributed.borderTopRound"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "User": "用户名",
+        "Rating": "等级分",
+        "Contrib.": "贡献"
+      }
+    },
+    ".roundbox.sidebox.borderTopRound .rtable.smaller": {
+      "class": [
+        ".roundbox.sidebox.borderTopRound .rtable.smaller"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Submission": "#",
+        "Time": "提交时间",
+        "Verdict": "判题状态",
+        "提交时间 limit exceeded": "Time limit exceeded"
+      }
+    },
+    ".reset-status-filter": {
+      "class": [
+        ".reset-status-filter"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Status filter is used, click ": "状态筛选已启用，点击",
+        "here": "此处",
+        " to reset ": "重置"
+      }
+    },
+    ".icon-eye-close.icon-large": {
+      "class": [
+        ".icon-eye-close.icon-large"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Add to exclusions": "添加到排除列表"
+      }
+    },
+    "null": {
+      "class": [
+        null
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Add to exclusions for gym contests filter": "添加训练营过滤器的排除项"
+      }
+    },
+    ".roundbox.sidebox.sidebar-menu.borderTopRound": {
+      "class": [
+        ".roundbox.sidebox.sidebar-menu.borderTopRound"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Announcement": "公告",
+        "Statements": "题面陈述",
+        "Tutorial": "题解"
+      }
+    },
+    ".second-level-menu": {
+      "class": [
+        ".second-level-menu"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Problems": "问题",
+        "Submit Code": "提交代码",
+        "My Submissions": "我的提交",
+        "Status": "状态",
+        "Standings": "榜单",
+        "Adm.": "管理",
+        "Edit": "编辑",
+        "Custom Invocation": "自定义调试",
+        "Common standings": "全部排行",
+        "Friends standings": "只看关注",
+        "Rating Changes": "全部评级变化",
+        "Friends 全部评级变化": "关注评级变化",
+        "Submit": "提交",
+        "Hacks": "黑客",
+        "Room": "房间",
+        "Custom test": "自定义测试",
+        "Blog": "博客",
+        "Teams": "队伍",
+        "Submissions": "提交记录",
+        "Groups": "团体",
+        "Rating": "评级",
+        "Friends rating": "关注的评级",
+        "Favourites": "收藏",
+        "Contests": "比赛",
+        "Magic": "魔法",
+        "Handle": "账号",
+        "Members": "成员",
+        "问题etting": "参与编写的问题",
+        "Streams": "直播",
+        "Gym": "训练营",
+        "Mashups": "组合混搭",
+        "Posts": "帖子",
+        "Comments": "回复",
+        "Main": "主题库",
+        "Settings": "设置",
+        "Lists": "列表",
+        "General": "基本",
+        "Sidebar": "侧边栏",
+        "Social": "社会信息",
+        "Address": "地址",
+        "Wallets": "钱包"
+      }
+    },
+    ".topic-toggle-collapse": {
+      "class": [
+        ".topic-toggle-collapse"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Expand": "展开"
+      }
+    },
+    ".topic-read-more": {
+      "class": [
+        ".topic-read-more"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Full text and comments": "阅读全文/评论"
+      }
+    },
+    ".toggleEditorCheckboxLabel": {
+      "class": [
+        ".toggleEditorCheckboxLabel"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Switch off editor": "关闭编辑器语法高亮"
+      }
+    },
+    ".submit": {
+      "class": [
+        ".submit"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Registration for the contest": "比赛报名"
+      }
+    },
+    "._FilterByTagsFrame_difficulty": {
+      "class": [
+        "._FilterByTagsFrame_difficulty"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Difficulty:": "难度:"
+      }
+    },
+    "._FilterByTagsFrame_addTagLink": {
+      "class": [
+        "._FilterByTagsFrame_addTagLink"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Add tag": "添加标签"
+      }
+    },
+    ".alert": {
+      "class": [
+        ".alert"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Rating changes for last rounds are temporarily rolled back. They will be returned soon.": "上一轮的评级变化暂时回滚。它们将很快恢复。",
+        "Reminder: in case of any technical issues, you can use the lightweight website": "提醒：如果出现任何技术问题，您可以使用轻量网站",
+        "Please subscribe to the official Codeforces channel in Telegram via the link": "请通过链接订阅Codeforces的官方Telegram频道",
+        "Thank you for your interest in Codeforces. You have been successfully registered.": "感谢您对Codeforces的关注。您已成功注册。",
+        "Now you need to confirm your email. A letter was sent to your email, follow the instructions to complete the registration.": "现在您需要确认您的电子邮件。一封信已发送到您的电子邮件，请按照说明完成注册。",
+        "If for any reason the letter did not come, it can be sent again": "如果由于任何原因信件未到达，可以再次发送",
+        "The user is disabled.": "该用户已被封禁。"
+      }
+    },
+    ".lang-chooser": {
+      "class": [
+        ".lang-chooser"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Enter": "登录",
+        "Register": "注册",
+        "Contest rating": "等级分",
+        "Logout": "退出登录"
+      }
+    },
+    ".userbox": {
+      "class": [
+        ".userbox"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Change photo": "更换图片",
+        "Contest rating": "等级分",
+        "Contribution": "贡献",
+        "Friend of": "粉丝",
+        "My friends": "我的好友",
+        "Change settings": "改变设置",
+        "Last visit": "最后访问",
+        "not visible": "不可见的",
+        "Registered": "注册于",
+        "Blog entries": "博客条目",
+        "comments": "评论",
+        "Write new entry": "编写新条目",
+        "View my talks": "查看我的私信",
+        "Talks": "私信",
+        "Send message": "发送消息"
+      }
+    },
+    "#vote-reset-filterDifficultyLowerBorder": {
+      "class": [
+        "#vote-reset-filterDifficultyLowerBorder"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Reset": "重置"
+      }
+    },
+    "#vote-reset-filterDifficultyUpperBorder": {
+      "class": [
+        "#vote-reset-filterDifficultyUpperBorder"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Reset": "重置"
+      }
+    },
+    ".alert.alert-info": {
+      "class": [
+        ".alert.alert-info"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "The problem statement has recently been changed.": "题目描述最近已被更改。",
+        "View the changes.": "查看更改"
+      }
+    },
+    ".enterPage": {
+      "class": [
+        ".enterPage"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Fill in the form to login into Codeforces.": "填写表单以登录到Codeforces。",
+        "You can use": "你也可以使用",
+        "as an alternative way to enter.": "登录"
+      }
+    },
+    ".notice.small": {
+      "class": [
+        ".notice.small"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "\\* To view the complete list, click ": "* 要查看完整列表，请点击"
+      }
+    },
+    ".setting-name": {
+      "class": [
+        ".setting-name"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Contest type:": "比赛类型：",
+        "Rated:": "已评级：",
+        "Tried:": "已尝试：",
+        "Substring:": "关键字："
+      }
+    },
+    ".shiftUp": {
+      "class": [
+        ".shiftUp"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "In contest title and writers": "在比赛标题与编写者中搜索"
+      }
+    },
+    ".by-form": {
+      "class": [
+        ".by-form"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Sort by:": "排序依据：",
+        "relevance": "相关",
+        "popularity": "热度",
+        "time": "时间"
+      }
+    },
+    ".roundbox.borderTopRound": {
+      "class": [
+        ".roundbox.borderTopRound"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "If you invite users to this contest, the contest will become visible to them regardless of its visibility. You can share the contest using the link:": "如果您邀请用户参加此竞赛，则无论其可见性如何，该竞赛都将对用户可见。您可以使用以下链接分享比赛：",
+        "Generate link and share it with other users": "生成链接并与其他用户共享",
+        "Show Log »": "展示日志 »",
+        "Move all to practice »": "全部移至练习者 »",
+        "Remove All »": "移除全部 »",
+        "Add »": "添加 »",
+        "Set »": "设置 »",
+        "Download Archive »": "下载归档 »"
+      }
+    },
+    ".caption.titled": {
+      "class": [
+        ".caption.titled"
+      ],
+      "description": "Sidebar titled",
+      "isStrict": false,
+      "rules": {
+        "Pay attention": "注意",
+        "Top rated": "评级排行",
+        "Top contributors": "贡献者排行",
+        "Find user": "查找用户",
+        "Recent actions": "最新动态",
+        "Training filter": "过滤筛选",
+        "Find training": "搜索比赛/问题",
+        "Virtual participation": "什么是虚拟参赛",
+        "Contest materials": "比赛相关资料",
+        "Settings": "设置",
+        "Create Mashup Contest": "创建混搭比赛",
+        "Clone Contest to Mashup": "克隆比赛到组合混搭",
+        "Invitations": "邀请",
+        "Status filter": "状态过滤器",
+        "Administration": "管理",
+        "Submit": "提交",
+        "Practice": "练习",
+        "Problem tags": "问题标签",
+        "Filter Problems": "过滤问题",
+        "Last unsolved": "上次未解决",
+        "Attention": "注意",
+        "Past contests filter": "筛选过去的比赛",
+        "Recent virt. contests": "过去的虚拟参赛",
+        "About Contest": "关于比赛",
+        "Last submissions": "提交历史",
+        "Streams": "直播",
+        "Coach rights": "教练权限",
+        "Advices to fill address": "填写地址的建议",
+        "Hacks filter": "黑客过滤器",
+        "Score table": "评分表",
+        "Contests": "比赛",
+        "History": "编辑历史",
+        "Login into Codeforces": "登录 Codeforces",
+        "Export the judgment log to DAT-file": "导出判题日志为 DAT 文件",
+        "Contest managers": "比赛管理员",
+        "Contest writers": "比赛编写者",
+        "Spectator ranklists": "观众排名列表",
+        "Ghosts:": "幽灵选手",
+        "Export Submissions": "导出提交",
+        "Register in Codeforces": "注册 Codeforces",
+        "Password recovery": "密码恢复"
+      }
+    },
+    "QuestionFilter1": {
+      "class": [
+        "#gym-filter-form div label",
+        "#gym-filter-form div"
+      ],
+      "description": "题目过滤器选项汉化",
+      "isStrict": false,
+      "rules": {
+        "Contest type:": "比赛类型:",
+        "ICPC region:": "ICPC地区:",
+        "Contest format:": "比赛形式:",
+        "Order by:": "排序方式:",
+        "Secondary order by:": "次要排序方式:",
+        "Hide, if participated:": "隐藏我参加过的:",
+        "Hide excluded gyms": "隐藏已排除的:",
+        "Season:": "时间范围（年度）",
+        "Duration, hours:": "持续时间（小时）:",
+        "Difficulty:": "难度:"
+      }
+    },
+    "QuestionFilter2": {
+      "class": [
+        ".setting-value select option",
+        ".setting-last-value select option"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Official ACM-ICPC Contest": "ICPC官方比赛",
+        "Official School Contest": "学校官方比赛",
+        "Opencup Contest": "Opencup比赛",
+        "School/University/City/Region Championship": "学校/大学/城市/地区锦标赛",
+        "Training Camp Contest": "训练营比赛",
+        "Official International Personal Contest": "官方国际个人赛",
+        "Training Contest": "训练比赛",
+        "ID_ASC": "创建时间（升序）",
+        "ID_DESC": "创建时间（降序）",
+        "RATING_ASC": "评分（升序）",
+        "RATING_DESC": "评分（降序）",
+        "DIFFICULTY_ASC": "难度（升序）",
+        "DIFFICULTY_DESC": "难度（降序）",
+        "START_TIME_ASC": "开始时间（升序）",
+        "START_TIME_DESC": "开始时间（降序）",
+        "DURATION_ASC": "持续时间（升序）",
+        "DURATION_DESC": "持续时间（降序）",
+        "POPULARITY_ASC": "热度（升序）",
+        "POPULARITY_DESC": "热度（降序）",
+        "UPDATE_TIME_ASC": "更新时间（升序）",
+        "UPDATE_TIME_DESC": "更新时间（降序）"
+      }
+    },
+    "CompetitionFilter": {
+      "class": [
+        ".options li label",
+        ".CaptionCont span"
+      ],
+      "description": "比赛过滤器选项汉化",
+      "isStrict": false,
+      "rules": {
+        "Educational": "教育性",
+        "Global": "全球",
+        "VK Cup": "VK杯",
+        "Long Rounds": "长期回合",
+        "April Fools": "愚人节",
+        "Team Contests": "团队比赛",
+        "ICPC Scoring": "ICPC计分",
+        "Doesn't matter": "----",
+        "Any": "所有",
+        "Yes$": "是",
+        "No$": "否",
+        "No submission(s)": "无提交",
+        "Have submission(s)": "有提交",
+        "No solved problem(s)": "无解决问题",
+        "Have solved problem(s)": "有解决问题"
+      }
+    },
+    "RightSidebox": {
+      "class": [
+        ".sidebox div label"
+      ],
+      "description": "右侧sidebox汉化",
+      "isStrict": false,
+      "rules": {
+        "Show tags for unsolved problems": "显示未解决问题的标签",
+        "Hide solved problems": "隐藏已解决的问题"
+      }
+    },
+    "FormField-name": {
+      "class": [
+        "td.field-name label"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Postal/zip code": "邮政编码/邮编",
+        "Country //(English//)": "国家（英文）",
+        "State //(English//)": "州/省份（英文）",
+        "City //(English//)": "城市（英文）",
+        "Address //(English//)": "地址（英文）",
+        "Recipient //(English//)": "收件人姓名（英文）",
+        "Country //(Native//)": "国家（本地语言）",
+        "State //(Native//)": "州/省份（本地语言）",
+        "City //(Native//)": "城市（本地语言）",
+        "Address //(Native//)": "地址（本地语言）",
+        "Recipient //(Native//)": "收件人姓名（本地语言）",
+        "Phone": "电话",
+        "TON Wallet:": "TON 钱包:",
+        "Secret Code:": "验证码:",
+        "Terms of agreement:": "协议条款:",
+        "Choose team:": "选择团队:"
+      }
+    },
+    "QuestionTag": {
+      "class": [
+        "._FilterByTagsFrame_addTagLabel select option",
+        "._FilterByTagsFrame_tagBoxCaption",
+        ".notice",
+        ".tag-box"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "combine tags by OR": "按逻辑或组合我选择的标签",
+        "combine-tags-by-or": "按逻辑或组合我选择的标签（combine-tags-by-or）",
+        "2-sat": "2-SAT（2-sat）",
+        "binary search": "二分（binary search）",
+        "bitmasks": "状态压缩（bitmasks）",
+        "brute force": "暴力枚举（brute force）",
+        "chinese remainder theorem": "中国剩余定理（chinese remainder theorem）",
+        "combinatorics": "组合数学（combinatorics）",
+        "constructive algorithms": "构造（constructive algorithms）",
+        "data structures": "数据结构（data structures）",
+        "dfs and similar": "DFS及其变种（dfs and similar）",
+        "divide and conquer": "分治（divide and conquer）",
+        "dp": "动态规划（dp）",
+        "dsu": "并查集（dsu）",
+        "expression parsing": "表达式解析（expression parsing）",
+        "fft": "快速傅里叶变换（fft）",
+        "flows": "流（flows）",
+        "games": "博弈论（games）",
+        "geometry": "计算几何（geometry）",
+        "graph matchings": "图匹配（graph matchings）",
+        "graphs": "图论（graphs）",
+        "greedy": "贪心（greedy）",
+        "hashing": "哈希表（hashing）",
+        "implementation": "模拟（implementation）",
+        "interactive": "交互题（interactive）",
+        "math": "数学（math）",
+        "matrices": "矩阵（matrices）",
+        "meet-in-the-middle": "双向搜索（meet-in-the-middle）",
+        "number theory": "数论（number theory）",
+        "probabilities": "概率论（probabilities）",
+        "schedules": "调度算法（schedules）",
+        "shortest paths": "最短路（shortest paths）",
+        "sortings": "排序（sortings）",
+        "string suffix structures": "字符串后缀结构（string suffix structures）",
+        "strings": "字符串处理（strings）",
+        "ternary search": "三分（ternary search）",
+        "trees": "树形结构（trees）",
+        "two pointers": "双指针（two pointers）"
+      }
+    },
+    "SettingField-name": {
+      "class": [
+        ".field-name"
+      ],
+      "description": "设置页中的字段",
+      "isStrict": false,
+      "rules": {
+        "Hide sidebar block \"Find user\"": "隐藏侧边栏块“查找用户”",
+        "Hide sidebar block \"Current user\"": "隐藏侧边栏块“当前用户”",
+        "Hide sidebar block \"Recent аctions\"": "隐藏侧边栏块“最新动态”",
+        "Hide sidebar block \"Favourite groups\"": "隐藏侧边栏块“收藏组”",
+        "Hide sidebar block \"Top contributors\"": "隐藏侧边栏块“贡献者排行”",
+        "Hide sidebar block \"Top rated\"": "隐藏侧边栏块“评级排行”",
+        "Hide sidebar block \"Streams\"": "隐藏侧边栏块“直播”",
+        "Old password": "旧密码",
+        "New password": "新密码",
+        "Confirm new password": "确认新密码",
+        "Contest email notification": "比赛邮件通知",
+        "Send email on new user talk": "在有新用户对话时发送电子邮件",
+        "Send email on new comment": "在有新评论时发送电子邮件",
+        "Hide contact information": "隐藏联系人信息",
+        "Remember me by Gmail, Facebook and etc": "通过 Gmail、Facebook 等记住我",
+        "Show tags for unsolved problems": "显示未解决问题的标签",
+        "Hide solved problems from problemset": "从问题集中隐藏已解决的问题",
+        "Hide low rated blogs": "隐藏评级较低的博客",
+        "Offer to publish great rating rises": "提供展示Rating显著提升的机会",
+        "Enforce https": "强制 HTTPS",
+        "Show private activity in the profile": "在个人资料中显示私人活动",
+        "Show diagnostics": "显示诊断信息"
+      }
+    },
+    "CloneContestFormField": {
+      "class": [
+        ".field-name"
+      ],
+      "description": "克隆比赛到虚拟混搭设置表单",
+      "isStrict": false,
+      "rules": {
+        "Problem:": "题目:",
+        "Question": "问题",
+        "Language:": "语言:",
+        "Source code:": "源代码:",
+        "Or choose file:": "或者选择文件:",
+        "Choose file:": "选择文件:",
+        "Notice:": "注意:",
+        "virtual participation:": "虚拟参与:",
+        "Registration for the contest:": "比赛报名:",
+        "Take part:": "参与:",
+        "as individual participant:": "作为个人参与者:",
+        "as a team member:": "作为团队成员:",
+        "Virtual start time:": "虚拟开始时间:",
+        "Complete problemset:": "完整的问题集:",
+        "First name \\(English\\)": "名字（英文）",
+        "Last name \\(English\\)": "姓氏（英文）",
+        "First name \\(Native\\)": "名字（本地语言）",
+        "Last name \\(Native\\)": "姓氏（本地语言）",
+        "Birth date": "出生日期",
+        "Country": "国家",
+        "City": "城市",
+        "Organization": "组织",
+        "Handle/Email": "账号/邮箱",
+        "Name": "名称",
+        "Handle": "账号",
+        "Email": "邮箱",
+        "Confirm": "确认",
+        "Password": "密码",
+        "New Rank": "新的Rank",
+        "Training name \\(English\\):": "训练名称（英文）:",
+        "Training name \\(Russian\\):": "训练名称（俄语）:",
+        "Contest format:": "比赛格式:",
+        "Start time:": "开始时间:",
+        "Duration:": "持续时间:",
+        "Visibility:": "可见性:",
+        "Attach parent contest\\?:": "关联父级比赛?",
+        "Participation type:": "参与类型:",
+        "Freeze period:": "冻结期间:",
+        "Unfreeze time:": "解冻时间:",
+        "Is practice allowed\\?:": "是否允许练习?",
+        "Is virtual allowed\\?:": "是否允许虚拟参赛?",
+        "Is out of competition allowed\\?:": "是否允许非竞赛参赛?",
+        "Is self-registration allowed\\?:": "是否允许自助注册?",
+        "Can non-registered view the contest\\?:": "未注册用户能否查看比赛?",
+        "Can participants view common status\\?:": "参赛选手能否查看共享状态?",
+        "Contest testdata policy:": "比赛测试数据策略:",
+        "Allow view other submissions to:": "允许查看其他提交给:",
+        "Manage program languages:": "管理编程语言:",
+        "Use time limits scaling policy\\?:": "使用时间限制缩放策略?",
+        "Allow statements\\?:": "允许查看题目描述?",
+        "Allow standings\\?:": "允许查看排名?",
+        "Season:": "季节:",
+        "Contest type:": "比赛类型:",
+        "ICPC region:": "ICPC 地区:",
+        "Country:": "国家:",
+        "City:": "城市:",
+        "Contest difficulty:": "比赛难度:",
+        "Website URL:": "网站链接:",
+        "Description \\(English\\):": "描述（英文）:",
+        "Description \\(Russian\\):": "描述（俄语）:",
+        "Registration confirmation text \\(English\\):": "注册确认文字（英文）:",
+        "Registration confirmation text \\(Russian\\):": "注册确认文字（俄语）:",
+        "Logo \\(English\\):": "徽标（英文）:",
+        "Logo \\(Russian\\):": "徽标（俄语）:",
+        "End time:": "结束时间:",
+        "Name:": "名称:",
+        "Contest\\(s\\):": "比赛:",
+        "Add contest:": "添加比赛:",
+        "Show Contestants:": "显示参赛选手:",
+        "Show Out of Competition Participants:": "显示非竞赛参与者:",
+        "Show Practices:": "显示练习:",
+        "Show Virtuals:": "显示虚拟选手:",
+        "Show Ghosts:": "显示幽灵选手:",
+        "Text:": "文本:",
+        "Rewrite Examples:": "重写样例:",
+        "Add images:": "添加图片:",
+        "Do not use:": "不使用:",
+        "Problem short name:": "题目简称:",
+        "Source problem:": "源问题:",
+        "Problem name \\(English\\):": "题目名称（英文）:",
+        "Input file name:": "输入文件名:",
+        "Output file name:": "输出文件名:",
+        "Time Limit:": "时间限制:",
+        "Memory Limit:": "内存限制:",
+        "Output only:": "仅输出:"
+      }
+    },
+    ".ask-question-link": {
+      "class": [
+        ".ask-question-link"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Ask a question": "提一个问题"
+      }
+    },
+    "add-announcement-link": {
+      "class": [
+        ".add-announcement-link"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Add announcement": "添加公告"
+      }
+    },
+    "standings": {
+      "class": [
+        "#pageContent > div:nth-child(7) > div"
+      ],
+      "description": "榜单页右上角的小提示",
+      "isStrict": false,
+      "rules": {
+        "You may double click into cells \\(or ctrl\\+click\\) to view the submissions(\\s)*history or hack the solution": "你可以双击单元格（或者按住Ctrl并点击）来查看提交历史或者对其他人的代码进行攻击。"
+      }
+    },
+    "choose-order": {
+      "class": [
+        ".choose-order"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Default order": "默认顺序",
+        "Submission time": "提交时间",
+        "Judging Time": "判题时间",
+        "Solution Size": "代码长度",
+        "Execution Time": "执行时间"
+      }
+    },
+    "error for__password": {
+      "class": [
+        ".error.for__password"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Please, confirm email before entering the website.": "在进入网站之前请先验证电子邮件。"
+      }
+    },
+    "#enterForm": {
+      "class": [
+        "#enterForm"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Remember me for a month": "记住我一个月",
+        "Forgot your password": "忘记密码"
+      }
+    },
+    ".centered-message": {
+      "class": [
+        ".centered-message"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Password recovery letter has been sent successfully": "密码恢复邮件已成功发送"
+      }
+    },
+    "button": {
+      "class": [
+        "button"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Compare": "比较"
+      }
+    },
+    ".click-to-view-tests-div": {
+      "class": [
+        ".click-to-view-tests-div"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Click": "点击",
+        "to see test details": "查看测试详情"
+      }
+    },
+    ".unrated-allowed": {
+      "class": [
+        ".unrated-allowed"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Unrated allowed": "允许未评级报名"
+      }
+    },
+    ".contestRegistration": {
+      "class": [
+        ".contestRegistration"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "The registration confirms that you:": "报名即代表你：",
+        "\\* have read the contest rules  by the links http://codeforces.com/blog/entry/456 and http://codeforces.com/blog/entry/4088": "* 已阅读比赛规则，链接：http://codeforces.com/blog/entry/456、http://codeforces.com/blog/entry/4088",
+        "\\* will not violate the rules described on http://codeforces.com/blog/entry/456 and/or http://codeforces.com/blog/entry/4088": "* 不会违反规则，规则描述见：http://codeforces.com/blog/entry/456、http://codeforces.com/blog/entry/4088",
+        "\\* have read the regulations on AI assistants at the following link: https://codeforces.com/blog/entry/133941 and agree to comply with them": "* 已阅读以下链接中的 AI 使用规定并同意遵守：https://codeforces.com/blog/entry/133941",
+        "\\* will not communicate with other participants, share ideas of solutions and hacks": "* 不会与其他参赛者交流、分享解题和 hack 思路。",
+        "\\* will not use third-party code, except stated in http://codeforces.com/blog/entry/8790": "* 不会使用第三方代码，除非属于该规则中明确列出的允许情形：http://codeforces.com/blog/entry/8790",
+        "\\* will not attempt to deliberately destabilize the testing process and try to hack the contest system in any form": "* 不会故意干扰评测过程，也不会以任何形式试图攻击比赛系统。",
+        "\\* will not use multiple accounts and will take part in the contest using your personal and the single account\\.": "* 不会使用多个账号，仅使用你的个人且唯一账号参赛。",
+        "I want to register unrated": "我想非评级报名"
+      }
+    }
+  },
+  "InputValueReplacements": {
+    "InputSubmit": {
+      "class": [
+        "input[type='submit']"
+      ],
+      "description": "submit type input",
+      "isStrict": false,
+      "rules": {
+        "Register for virtual participation": "报名虚拟参赛",
+        "Register for practice": "登录以开始练习",
+        "Apply": "应用",
+        "Register": "报名",
+        "Login": "登录",
+        "Run": "运行",
+        "Start virtual contest": "开始虚拟参赛",
+        "Manage invitations": "管理邀请",
+        "Disable manager mode": "临时关闭管理模式",
+        "Enable manager mode": "开启管理模式",
+        "Clone Contest": "克隆比赛",
+        "Submit": "提交",
+        "Save changes": "保存设置",
+        "Filter": "过滤",
+        "Find": "查找",
+        "Save": "保存",
+        "Create Mashup Contest": "创建混搭比赛",
+        "Delete problem": "删除问题",
+        "Restore problem": "恢复问题",
+        "Generate": "生成",
+        "Send": "发送",
+        "Recover": "恢复"
+      }
+    },
+    "InputButton": {
+      "class": [
+        "input[type='button']"
+      ],
+      "description": "",
+      "isStrict": false,
+      "rules": {
+        "Reset": "重置",
+        "Delete contest": "删除比赛",
+        "Preview": "预览",
+        "Delete": "删除",
+        "Save draft": "保存草稿",
+        "Post": "发布"
+      }
+    }
+  },
+  "dynamicReplacements": {
+    "bottomRightPopup ": {
+      "class": [
+        "#jGrowl"
+      ],
+      "description": "右下角弹窗",
+      "isStrict": false,
+      "rules": {
+        "Welcome": "欢迎",
+        "Goodbye, ": "再见，",
+        "Looking forward to seeing you at Codeforces.": "期待再次在Codeforces见到你。",
+        "You have been successfully registered": "您已成功报名",
+        "No such contests": "没有该比赛",
+        "The example input has been copied into the clipboard": "样例输入已复制到剪贴板",
+        "The example output has been copied into the clipboard": "样例输出已复制到剪贴板",
+        "The source code has been copied into the clipboard": "源代码已复制到剪贴板",
+        "Settings have been updated": "设置已更新",
+        "Solution to the problem": "问题",
+        "has been submitted successfully": "的解答已成功提交",
+        "Settings have been saved": "设置已保存",
+        "Contest is over": "比赛已结束",
+        "Illegal contest ID": "非法的比赛ID",
+        "No such contest": "没有该比赛",
+        "Can't find such user": "找不到此用户",
+        "No such blog entry": "没有该博客条目",
+        "Compilation error": "编译错误",
+        "No registration is opened now": "现在没有开放报名",
+        "Blog entry has been deleted": "博客条目已删除",
+        "Added to liked": "已点击喜欢",
+        "Hold Ctrl\\+Alt and click to hide column. Also, you can drag\\&drop columns to reorder them.": "按住Ctrl+Alt并点击一列可以隐藏该列。此外，您还可以通过拖放列来重新排序它们。"
+      }
+    }
+  }
+};
+// END embedded Chinese website rules (generated)
+
 function cfModernMenu() {
   if (typeof GM_registerMenuCommand !== "function") return;
   const chinese = String(GM_getValue("scriptL10nLanguage", "zh")).startsWith("zh");
@@ -21768,7 +22888,7 @@ html.cfm {
   --sidebar-accent-foreground: #171717;
   --sidebar-border: #e5e5e5;
   --sidebar-ring: #737373;
-  --radius: .625rem;
+  --radius: 10px;
   --radius-sm: calc(var(--radius) * .6);
   --radius-md: calc(var(--radius) * .8);
   --radius-xl: calc(var(--radius) * 1.4);
@@ -21857,8 +22977,8 @@ html.cfm body {
 .cfm .menu-box .menu-list { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
 .cfm :is(.menu-box,.second-level-menu) li { border: 0; border-radius: var(--radius-md); background: none; }
 .cfm .menu-box .menu-list li a, .cfm .second-level-menu-list li a {
-  display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; box-sizing: border-box;
-  padding: .25rem .625rem; border-radius: var(--radius-md); font: 500 .8125rem/1.2 var(--cfm-font);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; box-sizing: border-box;
+  padding: 4px 10px; border-radius: var(--radius-md); font: 500 13px/1.2 var(--cfm-font);
   text-transform: none; letter-spacing: normal; text-decoration: none;
 }
 .cfm :is(.menu-box,.second-level-menu) li a:hover { background: var(--accent); color: var(--accent-foreground); }
@@ -21878,9 +22998,9 @@ html.cfm body {
   background: var(--card); color: var(--card-foreground); box-shadow: var(--cfm-shadow);
 }
 .cfm #sidebar :is(.roundbox,.sidebox) { margin-bottom: 14px; background: var(--sidebar); border-color: var(--sidebar-border); color: var(--sidebar-foreground); }
-.cfm #sidebar :is(.roundbox,.sidebox) .caption { padding: .875rem 1rem; border-bottom: 1px solid var(--sidebar-border); font-weight: 650; }
+.cfm #sidebar :is(.roundbox,.sidebox) .caption { padding: 14px 16px; border-bottom: 1px solid var(--sidebar-border); font-weight: 650; }
 .cfm :is(.roundbox,.sidebox,.datatable) > :is(.title,.caption) { background: transparent; color: var(--foreground); }
-.cfm #sidebar .rtable :is(th,td) { border-color: var(--sidebar-border); padding: .45rem .65rem; }
+.cfm #sidebar .rtable :is(th,td) { border-color: var(--sidebar-border); padding: 7.2px 10.4px; }
 .cfm .sidebar-menu li { border-radius: var(--radius-md); }
 .cfm .sidebar-menu ul li:is(:hover,.active) { background: var(--sidebar-accent) !important; color: var(--sidebar-accent-foreground); }
 .cfm .sidebar-menu li.active a:not([class*="user-"]) { color: var(--foreground); font-weight: 650; }
@@ -21888,30 +23008,30 @@ html.cfm body {
 .cfm .topic .title, .cfm .ttypography :is(h1,h2,h3), .cfm .cfm-statement .title, .cfm .problem-statement .title {
   font-family: var(--cfm-font); font-weight: 650; line-height: 1.23; letter-spacing: -.022em;
 }
-.cfm .topic .title { font-size: clamp(1.25rem,2.6vw,1.75rem); }
-.cfm :is(.problem-statement,.cfm-statement,.ttypography) { font: 400 .9375rem/1.7 var(--cfm-font); }
+.cfm .topic .title { font-size: clamp(20px,2.6vw,28px); }
+.cfm :is(.problem-statement,.cfm-statement,.ttypography) { font: 400 15px/1.7 var(--cfm-font); }
 .cfm :is(.problem-statement,.cfm-statement) {
   box-sizing: border-box; max-width: 100%; padding: clamp(14px,3.5vw,36px); overflow-wrap: anywhere;
 }
-.cfm :is(.problem-statement,.cfm-statement) .header { margin-bottom: 1.35rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
-.cfm :is(.problem-statement,.cfm-statement) .title { font-size: clamp(1.45rem,3vw,2.25rem); }
-.cfm :is(.problem-statement,.cfm-statement) :is(.time-limit,.memory-limit,.input-file,.output-file) { color: var(--muted-foreground); font-size: .8125rem; }
-.cfm :is(.problem-statement,.cfm-statement) .section-title { font-weight: 650; font-size: 1rem; margin-block: 1.15em .35em; }
+.cfm :is(.problem-statement,.cfm-statement) .header { margin-bottom: 21.6px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.cfm :is(.problem-statement,.cfm-statement) .title { font-size: clamp(23.2px,3vw,36px); }
+.cfm :is(.problem-statement,.cfm-statement) :is(.time-limit,.memory-limit,.input-file,.output-file) { color: var(--muted-foreground); font-size: 13px; }
+.cfm :is(.problem-statement,.cfm-statement) .section-title { font-weight: 650; font-size: 16px; margin-block: 1.15em .35em; }
 .cfm :is(.problem-statement,.cfm-statement,.ttypography) img { max-width: 100%; height: auto; }
 .cfm :is(.problem-statement,.cfm-statement,.ttypography) blockquote {
-  margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 2px solid var(--border); color: var(--muted-foreground);
+  margin-inline: 0; padding-inline-start: 16px; border-inline-start: 2px solid var(--border); color: var(--muted-foreground);
 }
 .cfm :is(.problem-statement,.cfm-statement,.ttypography) pre, .cfm :is(.source-popup,.test-for-popup) pre {
   box-sizing: border-box; max-width: 100%; max-height: 65vh; overflow: auto; overflow-wrap: normal; white-space: pre;
-  padding: .75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md);
-  background: var(--muted); color: var(--foreground); font: .8125rem/1.6 var(--cfm-mono); tab-size: 4;
+  padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--muted); color: var(--foreground); font: 13px/1.6 var(--cfm-mono); tab-size: 4;
 }
-.cfm :is(.problem-statement,.cfm-statement) .sample-tests :is(.input,.output) { margin-bottom: .875rem; border-color: var(--border); }
+.cfm :is(.problem-statement,.cfm-statement) .sample-tests :is(.input,.output) { margin-bottom: 14px; border-color: var(--border); }
 .cfm :is(.problem-statement,.cfm-statement) .sample-tests :is(.input,.output) > .title {
-  font: 600 .8125rem/1.5 var(--cfm-font); letter-spacing: 0; color: var(--muted-foreground); border-color: var(--border);
+  font: 600 13px/1.5 var(--cfm-font); letter-spacing: 0; color: var(--muted-foreground); border-color: var(--border);
 }
 .cfm .spoiler-content { contain: layout style; border-color: var(--border); }
-.cfm .comments .comment-table { margin-block: .35rem; }
+.cfm .comments .comment-table { margin-block: 5.6px; }
 .cfm .comments :is(.info,.time) { color: var(--muted-foreground); }
 
 /* Data Table and Badge. Color verdicts through their semantic classes; leave rank and
@@ -21920,8 +23040,8 @@ html.cfm body {
   box-sizing: border-box; max-width: 100%; overflow-x: auto; border: 1px solid var(--border);
   border-radius: var(--radius); background: var(--card); box-shadow: var(--cfm-shadow);
 }
-.cfm .datatable table { width: 100%; border-spacing: 0; border-collapse: collapse; font: .8125rem/1.4 var(--cfm-font); }
-.cfm .datatable :is(td,th), .cfm .ttypography .bordertable :is(th,td) { padding: .6rem .75rem; border-color: var(--border) !important; }
+.cfm .datatable table { width: 100%; border-spacing: 0; border-collapse: collapse; font: 13px/1.4 var(--cfm-font); }
+.cfm .datatable :is(td,th), .cfm .ttypography .bordertable :is(th,td) { padding: 9.6px 12px; border-color: var(--border) !important; }
 .cfm .datatable th, .cfm .ttypography .bordertable th { background: var(--muted) !important; color: var(--foreground); font-weight: 600; }
 .cfm .datatable tr:not(:has(> .accepted-problem,.rejected-problem)) > td:not([style],[class*="cell-accepted"],[class*="cell-rejected"]) { transition: background-color 120ms ease; }
 .cfm .datatable tr:not(.highlighted-row,.highlighted):hover > td:not([style],[class*="accepted"],[class*="rejected"],[class*="rank"]) {
@@ -21929,14 +23049,14 @@ html.cfm body {
 }
 .cfm .datatable :is(.lt,.rt,.lb,.rb,.ilt,.irt,.ilb,.irb) { background: none; }
 .cfm .pagination :is(a,span.active) {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 1.8rem; min-height: 1.8rem;
+  display: inline-flex; align-items: center; justify-content: center; min-width: 28.8px; min-height: 28.8px;
   border-radius: var(--radius-sm); text-decoration: none;
 }
 .cfm .pagination a:hover { background: var(--accent); }
 .cfm .pagination :is(span.active,a[aria-current="page"]) { background: var(--primary) !important; color: var(--primary-foreground) !important; }
 .cfm :is(.verdict-accepted,.verdict-rejected,.verdict-failed,.verdict-challenged,.verdict-waiting,.tag-box) {
-  display: inline-block; padding: .125rem .45rem; border: 1px solid var(--border);
-  border-radius: 999px; font-size: .75rem; line-height: 1.3; font-weight: 600;
+  display: inline-block; padding: 2px 7.2px; border: 1px solid var(--border);
+  border-radius: 999px; font-size: 12px; line-height: 1.3; font-weight: 600;
 }
 .cfm .verdict-accepted { color: var(--cfm-success) !important; background: var(--cfm-success-bg); }
 .cfm :is(.verdict-rejected,.verdict-failed,.verdict-challenged) { color: var(--destructive) !important; background: var(--cfm-error-bg); }
@@ -21946,7 +23066,7 @@ html.cfm body {
 /* Native controls behind Input, Select, Button and Dialog visual variants. */
 .cfm :is(#page,#facebox,.OJBetter_setting_menu,.OJBetter_modal,.cfm-command)
   :is(input:not([type]),input[type="text"],input[type="search"],input[type="number"],input[type="email"],input[type="password"],input[type="url"],textarea,select):not(.monaco-editor *, .ace_editor *) {
-  box-sizing: border-box; min-height: 2rem; max-width: 100%; padding: .375rem .6rem;
+  box-sizing: border-box; min-height: 32px; max-width: 100%; padding: 6px 9.6px;
   border: 1px solid var(--input) !important; border-radius: var(--radius-md);
   background: var(--background); color: var(--foreground); box-shadow: var(--cfm-shadow); font: inherit;
 }
@@ -21956,9 +23076,9 @@ html.cfm body {
 .cfm :is(#page,#facebox,.OJBetter_modal,.OJBetter_setting_menu,.cfm-command)
   :is(button:not([role="switch"]),input[type="submit"],input[type="button"],input[type="reset"]):not(.monaco-editor *, .ace_editor *),
 .cfm :is(.ojb_btn,.cfm-chip,.cfm-open,.cfm-close,.cfm-copy,.cfm-command-trigger) {
-  box-sizing: border-box; min-height: 2rem; padding: .3rem .7rem; border: 1px solid var(--border);
+  box-sizing: border-box; min-height: 32px; padding: 4.8px 11.2px; border: 1px solid var(--border);
   border-radius: var(--radius-md); background: var(--background); color: var(--foreground);
-  font: 500 .8125rem/1.25 var(--cfm-font); text-shadow: none; box-shadow: var(--cfm-shadow); cursor: pointer;
+  font: 500 13px/1.25 var(--cfm-font); text-shadow: none; box-shadow: var(--cfm-shadow); cursor: pointer;
 }
 .cfm :is(#page,#facebox,.OJBetter_modal,.OJBetter_setting_menu,.cfm-command)
   :is(button:not([role="switch"]),input[type="submit"],input[type="button"],input[type="reset"]):not(.monaco-editor *, .ace_editor *):hover:not(:disabled),
@@ -21974,7 +23094,7 @@ html.cfm body {
   background: var(--popover); color: var(--popover-foreground); box-shadow: var(--cfm-popover-shadow);
 }
 .cfm :is(dialog.OJBetter_modal,dialog.OJBetter_setting_menu,.cfm-command)::backdrop { background: #0007; }
-.cfm .OJBetter_setting_menu { max-width: calc(100vw - 2rem); }
+.cfm .OJBetter_setting_menu { max-width: calc(100vw - 32px); }
 .cfm :is(.OJBetter_setting_list,.OJBetter_setting_sidebar,.OJBetter_setting_content) { border-color: var(--border); }
 .cfm .OJBetter_setting_sidebar li a.active { color: var(--accent-foreground) !important; background: var(--accent) !important; }
 .cfm :is(.OJBetter_statusBar,.alert,.alert_info,.alert_warn,.alert_tip) {
@@ -21982,47 +23102,47 @@ html.cfm body {
 }
 
 /* Command panel uses the browser's dialog focus trap and Escape, with local links only. */
-.cfm #header .cfm-command-trigger { display: inline-flex; align-items: center; gap: .6rem; margin: .25rem 0 .25rem .65rem; }
-.cfm .cfm-command { width: min(34rem,calc(100vw - 2rem)); padding: 0; max-height: min(70vh,34rem); }
-.cfm .cfm-command form { margin: 0; padding: .9rem; border-bottom: 1px solid var(--border); }
-.cfm .cfm-command form label { display: block; font-size: .9rem; font-weight: 650; margin-bottom: .5rem; }
+.cfm #header .cfm-command-trigger { display: inline-flex; align-items: center; gap: 9.6px; margin: 4px 0 4px 10.4px; }
+.cfm .cfm-command { width: min(544px,calc(100vw - 32px)); padding: 0; max-height: min(70vh,544px); }
+.cfm .cfm-command form { margin: 0; padding: 14.4px; border-bottom: 1px solid var(--border); }
+.cfm .cfm-command form label { display: block; font-size: 14.4px; font-weight: 650; margin-bottom: 8px; }
 .cfm .cfm-command input[type="search"] { width: 100%; }
-.cfm .cfm-command-list { padding: .45rem; overflow: auto; }
-.cfm .cfm-command-list a { display: block; padding: .55rem .65rem; border-radius: var(--radius-md); color: var(--foreground) !important; text-decoration: none; }
+.cfm .cfm-command-list { padding: 7.2px; overflow: auto; }
+.cfm .cfm-command-list a { display: block; padding: 8.8px 10.4px; border-radius: var(--radius-md); color: var(--foreground) !important; text-decoration: none; }
 .cfm .cfm-command-list a:is(:hover,:focus-visible,.cfm-command-active) { background: var(--accent); color: var(--accent-foreground); }
-.cfm .cfm-command-empty, .cfm-command-help { padding: .55rem .65rem; color: var(--muted-foreground); font-size: .8125rem; }
-.cfm .cfm-command kbd, .cfm-command-trigger kbd { font: .72rem var(--cfm-mono); color: var(--muted-foreground); background: var(--muted); border: 1px solid var(--border); border-radius: .25rem; padding: .12rem .3rem; }
+.cfm .cfm-command-empty, .cfm-command-help { padding: 8.8px 10.4px; color: var(--muted-foreground); font-size: 13px; }
+.cfm .cfm-command kbd, .cfm-command-trigger kbd { font: 11.52px var(--cfm-mono); color: var(--muted-foreground); background: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1.92px 4.8px; }
 .cfm :is(.cfm-toolbar,.cfm-controls) { background: var(--card); border-color: var(--border); color: var(--foreground); box-shadow: var(--cfm-shadow); }
 .cfm .cfm-status { color: var(--muted-foreground); }
 .cfm .cfm-reader-heading:focus { outline: none; }
 .cfm .cfm-error { border-color: var(--destructive); background: var(--cfm-error-bg); }
 
 .cfm .cfm-statement .sample-tests :is(.input,.output) > .title {
-  display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0;
 }
-.cfm .cfm-statement .sample-tests pre { margin-block: .375rem 0; }
+.cfm .cfm-statement .sample-tests pre { margin-block: 6px 0; }
 .cfm .cfm-command-footer {
   display: flex; align-items: center; justify-content: space-between;
-  gap: .5rem; padding: .45rem .65rem; border-top: 1px solid var(--border);
+  gap: 8px; padding: 7.2px 10.4px; border-top: 1px solid var(--border);
 }
 @media (min-width: 800px) {
   .cfm .cfm-statement .sample-tests:has(> .input + .output),
   .cfm .cfm-statement .sample-test:has(> .input + .output) {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .625rem 1rem;
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 16px;
   }
   .cfm .cfm-statement :is(.sample-tests,.sample-test) > :not(.input,.output) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 800px) {
   .cfm #page, html.cfm body, .cfm #body { min-width: 0; }
-  .cfm #page { padding-inline: .75rem; }
+  .cfm #page { padding-inline: 12px; }
   .cfm #header { display: flow-root; height: auto; }
   .cfm #header img { max-width: min(46vw, 220px); height: auto; }
   .cfm #header .cfm-command-trigger { margin-inline: 0; }
   .cfm #body:has(> #pageContent):has(> #sidebar) { display: flex; flex-direction: column; }
   .cfm #body > .menu-box { order: -2; }
   .cfm #body > #pageContent { order: -1; }
-  .cfm #sidebar { float: none; width: 100%; margin: .875rem 0; }
+  .cfm #sidebar { float: none; width: 100%; margin: 14px 0; }
   .cfm #pageContent { margin-inline: 0 !important; }
   .cfm .menu-list-container, .cfm .datatable { max-width: 100%; overflow-x: auto; }
   .cfm .cfm-toolbar { align-items: flex-start; }
@@ -22031,8 +23151,389 @@ html.cfm body {
 @media (prefers-reduced-motion: reduce) {
   .cfm :is(.datatable,.cfm-toolbar,.cfm-reader,.cfm-command) * { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+/* Workspace foundation. Codeforces sets its root font size below 16px, so use
+   zoom-aware CSS pixels for the design-system baseline instead of inheriting tiny rems. */
+html.cfm {
+  --canvas: #f4f6fb; --background: #fcfdff; --card: #fff;
+  --border: #e1e6f0; --input: #d2d9e7; --foreground: #172138;
+  --card-foreground: #172138; --muted: #eff2f8; --muted-foreground: #53617a;
+  --accent: #eef0fd; --accent-foreground: #2d3290;
+  --primary: #434ac8; --primary-foreground: #fff; --ring: #525ce6;
+  --cfm-link: #363fa9; --sidebar: #fff; --sidebar-border: #e1e6f0;
+  --sidebar-accent:#eef0fd; --sidebar-accent-foreground:#2d3290;
+  --cfm-shadow: 0 2px 6px #253d6810;
+}
+html.cfm[data-theme="dark"] {
+  --canvas: #101422; --background: #161c2d; --card: #191f31;
+  --popover: #1b2234; --popover-foreground: #edf0ff;
+  --border: #343d55; --input: #45506a; --foreground: #edf0ff;
+  --card-foreground: #edf0ff; --muted: #232c42; --muted-foreground: #abb6d1;
+  --accent: #292f55; --accent-foreground: #dce1ff;
+  --primary: #b7beff; --primary-foreground: #171d56; --ring: #a7afff;
+  --cfm-link: #bcc4ff; --sidebar: #191f31; --sidebar-border: #343d55;
+  --sidebar-accent:#292f55; --sidebar-accent-foreground:#dce1ff;
+}
+html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-font); }
+.cfm #page { max-width: 1440px; padding-inline: clamp(16px,2.6vw,38px); }
+.cfm #pageContent :is(h1,h2,h3) { color: var(--foreground); }
+.cfm #pageContent :is(a:link,a:visited):not([class*="user-"],[class*="rated-user"],.cfm-chip,.cfm-primary,.cfm-secondary,.cfm-open) { color: var(--cfm-link); }
+.cfm #pageContent :is(.ttypography,.problem-statement,.cfm-statement) { font-size: 15px; }
+
+
+/* Top bar and navigation: one baseline, not independently floating boxes. */
+.cfm #header { position: relative; box-sizing: border-box; min-height: 70px; height: auto; padding: 15px 0; margin: 0; }
+.cfm #header .cfm-brand { display: inline-flex; align-items: center; }
+.cfm #header .cfm-brand img { width: clamp(148px,17vw,215px); height: auto; }
+.cfm #header :is(.lang-chooser,.enter-or-register-box) { color: var(--muted-foreground); font-size: 13px; }
+.cfm #header .OJBetter_setting { min-height: 29px; margin-inline: 4px; font-size: 12px; }
+.cfm #header .cfm-command-trigger {
+  position: absolute; top: 50%; left: 48%; transform: translate(-50%,-50%);
+  min-height: 35px; min-width: min(22vw,245px); justify-content: space-between;
+  background: var(--card); color: var(--muted-foreground); padding-inline: 11px; margin: 0;
+}
+.cfm #header .cfm-command-trigger kbd { margin-left: 8px; white-space: nowrap; }
+.cfm #body { margin-top: 0; }
+.cfm .menu-box {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; height: auto;
+  position: relative; margin: 12px 0 18px; padding: 5px 7px; overflow: visible;
+}
+.cfm .menu-box .menu-list-container { float: none; flex: 1; min-width: 0; }
+.cfm .menu-box ul.menu-list { margin: 0; padding: 0; gap: 3px; }
+.cfm .menu-box .menu-list li { margin: 0; padding: 0; }
+.cfm .menu-box .menu-list li a { padding-inline: 9px; min-height: 32px; font-size: 13px; white-space: nowrap; }
+.cfm .menu-box :is(.cfm-site-search, .search) { float: none; position: static; flex: 0 0 min(17vw,185px); margin: 0 3px 0 auto; }
+.cfm .menu-box :is(.cfm-site-search, .search) input:not([type=hidden]):not([type=image]):not([type=submit]) {
+  box-sizing: border-box; width: 100%; min-width: 0; height: 32px; padding-inline: 9px; font-size: 13px;
+}
+.cfm .menu-box::after, .cfm .menu-box > .clear { display: none; }
+@media (max-width: 900px) {
+  .cfm #header .cfm-command-trigger { position: static; transform: none; margin: 5px 0 0 8px; min-width: auto; }
+  .cfm .menu-box { column-gap: 5px; }
+  .cfm .menu-box .menu-list li a { padding-inline: 7px; }
+}
+
+
+/* The homepage is a workspace first and a news feed second. */
+.cfm .cfm-hero {
+  clear: both; display: grid; grid-template-columns: minmax(0,1fr) minmax(180px,31%);
+  position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box;
+  margin: 0 0 22px; padding: clamp(23px,3.6vw,42px); border: 1px solid #daddf6;
+  border-radius: 20px; color: var(--foreground);
+  background: radial-gradient(ellipse at right top,#dee2ff 0%,transparent 64%),#fdfdff;
+  box-shadow: 0 6px 24px #232e6710;
+}
+.cfm[data-theme="dark"] .cfm-hero {
+  background: radial-gradient(ellipse at right top,#323d72 0%,transparent 68%),var(--card);
+  border-color: #3c4875;
+}
+.cfm .cfm-hero-content { position: relative; z-index: 1; }
+.cfm .cfm-eyebrow { margin: 0 0 12px; color: var(--cfm-link); font-size: 11px; font-weight: 750; letter-spacing: .13em; }
+.cfm .cfm-hero h1 { margin: 0; font: 740 clamp(28px,4.25vw,49px)/1.14 var(--cfm-font); letter-spacing: -.04em; }
+.cfm .cfm-hero-summary { margin: 12px 0 18px; color: var(--muted-foreground); font-size: 15px; line-height: 1.55; }
+.cfm .cfm-hero-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.cfm .cfm-hero-actions a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 13px; border-radius: 8px;
+  font-size: 13px; font-weight: 650; text-decoration: none; border: 1px solid transparent;
+}
+.cfm .cfm-hero-actions .cfm-primary { background: var(--primary); color: var(--primary-foreground) !important; }
+.cfm .cfm-hero-actions .cfm-secondary { background: var(--card); color: var(--foreground) !important; border-color: var(--border); }
+.cfm .cfm-hero-actions a:hover { filter: brightness(.94); }
+.cfm .cfm-hero-art { position: relative; display: flex; align-items: end; justify-content: center; align-self: center; gap: 10px; height: 132px; }
+.cfm .cfm-hero-art::before {
+  content: ""; position: absolute; inset: -26px -20px; opacity: .35; z-index: -1;
+  background-image: linear-gradient(to right,#7d8abd46 1px,transparent 1px),linear-gradient(to bottom,#7d8abd46 1px,transparent 1px);
+  background-size: 22px 22px; mask-image: radial-gradient(ellipse,#000 18%,transparent 72%);
+}
+.cfm .cfm-hero-art span { width: clamp(22px,3.5vw,46px); border-radius: 8px 8px 3px 3px; }
+.cfm .cfm-bar-1 { height: 46%; background: #8c94ed; }
+.cfm .cfm-bar-2 { height: 86%; background: #535ad2; }
+.cfm .cfm-bar-3 { height: 62%; background: #b0b7fa; }
+.cfm .cfm-section-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin-block: 0 13px; }
+.cfm .cfm-section-heading :is(h1,h2) { margin: 0; font: 720 clamp(19px,2.4vw,27px)/1.2 var(--cfm-font); letter-spacing: -.026em; }
+.cfm .cfm-section-heading span { color: var(--muted-foreground); font-size: 12px; }
+
+
+/* Editorial treatment. Leave the original article, links, votes and comments in place. */
+.cfm #pageContent .topic {
+  padding: clamp(16px,2.2vw,28px); margin-bottom: 18px; border-radius: 16px;
+  border: 1px solid var(--border); box-shadow: var(--cfm-shadow);
+}
+.cfm #pageContent .topic .title { margin: 0 0 6px; font: 700 clamp(19px,2.5vw,28px)/1.21 var(--cfm-font); letter-spacing: -.024em; }
+.cfm #pageContent .topic .title a:not([class*="user-"]) { color: var(--foreground) !important; text-decoration: none; }
+.cfm #pageContent .topic .title a:hover { color: var(--cfm-link) !important; text-decoration: underline; }
+.cfm #pageContent .topic .info { color: var(--muted-foreground) !important; font-size: 12px; margin-block: 3px 12px; }
+.cfm #pageContent .ttypography { color: var(--foreground); font: 400 15px/1.7 var(--cfm-font); overflow-wrap: break-word; }
+.cfm #pageContent .ttypography p { margin-block: .65em 1em; }
+.cfm #pageContent .ttypography img { border-radius: 8px; }
+.cfm #pageContent .topic :is(.bottom-links,.edit, .information) { border-color: var(--border); }
+.cfm #pageContent .ttypography :is(h2,h3) { margin-block: 1.2em .45em; font-weight: 700; }
+.cfm #pageContent .ttypography h2 { font-size: 21px; }
+.cfm #pageContent .ttypography h3 { font-size: 17px; }
+.cfm .comments .comment-table { background: var(--card); margin-block: 7px; }
+.cfm .comments .comment-table > tbody > tr > td { padding: 7px 10px; }
+.cfm .comments .comment-table .ttypography { font-size: 14px; }
+
+
+/* Contest workbench. One strong title, ordered utility actions and paired I/O. */
+.cfm :is(.problem-statement,.cfm-statement) { padding: clamp(17px,3vw,35px); border-radius: 16px; }
+.cfm :is(.problem-statement,.cfm-statement) > .header {
+  text-align: left; margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--border);
+}
+.cfm :is(.problem-statement,.cfm-statement) > .header .title {
+  color: var(--foreground); font: 720 clamp(24px,3.2vw,37px)/1.16 var(--cfm-font); letter-spacing: -.035em; margin: 0 0 10px;
+}
+.cfm :is(.problem-statement,.cfm-statement) > .header :is(.time-limit,.memory-limit,.input-file,.output-file) {
+  display: inline-block; padding: 4px 8px; margin: 0 5px 5px 0; background: var(--muted); color: var(--muted-foreground);
+  border: 1px solid var(--border); border-radius: 999px; font: 500 12px/1.3 var(--cfm-font);
+}
+.cfm :is(.problem-statement,.cfm-statement) > .header :is(.time-limit,.memory-limit,.input-file,.output-file) .property-title { display: inline; }
+.cfm .cfm-toolbar { position: sticky; top: 0; z-index: 4; margin: 0 0 12px; border-radius: 12px; }
+.cfm .cfm-controls { margin: 0 0 12px; border-radius: 11px; }
+.cfm .cfm-controls h2 { font-size: 15px; }
+.cfm .cfm-toolbar .cfm-chip { min-width: 32px; min-height: 32px; }
+.cfm :is(.problem-statement,.cfm-statement) .sample-tests pre { border-radius: 9px; font-size: 13px; }
+@media (min-width: 880px) {
+  .cfm .problem-statement .sample-test:has(> .input + .output) {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; align-items: start;
+  }
+  .cfm .problem-statement .sample-test > :not(.input,.output) { grid-column: 1 / -1; }
+}
+.cfm :is(.problem-statement,.cfm-statement) .section-title { font-size: 16px; margin: 1.1em 0 .35em; }
+
+
+/* Common table grammar: scan the row, not a grid of borders. */
+.cfm #pageContent .datatable { border-radius: 14px; background: var(--card); margin-bottom: 12px; }
+.cfm #pageContent .datatable table { font-size: 13px; }
+.cfm #pageContent .datatable :is(td,th) {
+  padding: 9px 12px; border-inline: 0 !important; border-bottom: 1px solid var(--border) !important;
+}
+.cfm #pageContent .datatable tr:last-child td { border-bottom: 0 !important; }
+.cfm #pageContent .datatable th {
+  background: var(--muted) !important; color: var(--muted-foreground); font-size: 12px;
+  font-weight: 700; white-space: nowrap; letter-spacing: .01em;
+}
+.cfm #pageContent .datatable .problems td.id { font: 650 12px/1.4 var(--cfm-mono); white-space: nowrap; }
+.cfm #pageContent .datatable .problems td.id a { font-weight: 700; text-decoration: none; }
+.cfm #pageContent .datatable .problems td:nth-child(2) a { font-weight: 600; }
+.cfm #pageContent .datatable :is(.problems,.standings,.status-frame-datatable) { font-variant-numeric: tabular-nums; }
+.cfm #pageContent .datatable tr:hover > td:not([style],[class*="accepted"],[class*="rejected"],[class*="rank"]) {
+  box-shadow: none; background-color: var(--accent);
+}
+.cfm .pagination { margin-block: 14px; }
+.cfm .pagination :is(a,span.active) { min-width: 30px; min-height: 30px; padding-inline: 5px; }
+.cfm :is(.verdict-accepted,.verdict-rejected,.verdict-failed,.verdict-challenged,.verdict-waiting) { white-space: nowrap; }
+
+
+/* Sidebar as supporting context rather than a second page competing with the feed. */
+.cfm #sidebar .sidebox { background: var(--sidebar); margin-bottom: 12px; border-radius: 13px; }
+.cfm #sidebar .sidebox .caption {
+  background: var(--sidebar); padding: 10px 13px; border-color: var(--sidebar-border);
+  color: var(--foreground) !important; font: 690 13px/1.35 var(--cfm-font);
+}
+.cfm #sidebar .caption a:not([class*="user-"],[class*="rated-user"]) { color: var(--foreground) !important; text-decoration: none; }
+.cfm #sidebar .caption a:hover { text-decoration: underline; }
+.cfm #sidebar .sidebox :is(table,.rtable) { font-size: 12px; }
+.cfm #sidebar .sidebox :is(.contest-state-phase,.countdown) { color: var(--muted-foreground) !important; font-variant-numeric: tabular-nums; }
+.cfm #sidebar .sidebox .contest-state-phase { display: inline-block; background: var(--accent); padding: 2px 7px; border-radius: 999px; }
+.cfm #sidebar .sidebox :is(.left,.right) { border-color: var(--sidebar-border); }
+.cfm #sidebar .sidebox a:not([class*="user-"],[class*="rated-user"]) { text-decoration: none; }
+.cfm #sidebar .sidebox a:hover { text-decoration: underline; }
+
+
+/* Form polish without recreating native Codeforces inputs or submit handlers. */
+.cfm #page :is(input[type="text"],input[type="search"],input[type="number"],select):not(.monaco-editor *, .ace_editor *) {
+  min-height: 34px; border-radius: 8px; line-height: 1.4;
+}
+.cfm #page input[type="file"]::file-selector-button {
+  min-height: 30px; padding: 3px 9px; margin-inline-end: 8px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--card); color: var(--foreground); font: 550 13px var(--cfm-font);
+}
+.cfm :is(.OJBetter_setting_menu,.OJBetter_modal,.cfm-command) { border-radius: 15px; }
+.cfm .OJBetter_setting_sidebar a, .cfm .OJBetter_setting_menu .OJBetter_setting_list { font-size: 13px; }
+.cfm .cfm-command form { padding: 14px 16px; }
+.cfm .cfm-command-list a { border: 1px solid transparent; min-height: 34px; font-size: 14px; }
+.cfm .cfm-command-list a:focus-visible { outline-offset: -2px; }
+.cfm .cfm-command-footer { justify-content: space-between; }
+.cfm .cfm-command-trigger { transition: border-color 120ms ease, background-color 120ms ease; }
+.cfm .cfm-command-trigger:hover { border-color: var(--ring); }
+
+
+/* Narrow-window behavior: retain every native nav item and account control. */
+@media (max-width: 840px) {
+  .cfm #page { padding-inline: 13px; }
+  .cfm #header { display: flow-root; min-height: 57px; padding: 8px 0; }
+  .cfm #header .cfm-brand img { width: min(39vw,190px); }
+  .cfm #header .cfm-command-trigger { margin: 4px; min-height: 29px; }
+  .cfm .menu-box { flex-wrap: wrap; row-gap: 5px; margin-block: 8px 12px; }
+  .cfm .menu-box .menu-list-container { flex: 1 0 100%; }
+  .cfm .menu-box :is(.cfm-site-search,.search) { flex: 1 1 100%; margin-inline: 3px; }
+  .cfm .cfm-hero { grid-template-columns: minmax(0,1fr) minmax(64px,24%); margin-bottom: 16px; border-radius: 15px; padding: 18px; }
+  .cfm .cfm-hero-art { height: 90px; gap: 4px; }
+  .cfm .cfm-hero-art span { width: 16px; }
+  .cfm .cfm-hero h1 { font-size: clamp(24px,5.5vw,32px); }
+  .cfm .cfm-hero-summary { font-size: 13px; }
+  .cfm #body > .cfm-hero { order: -1; }
+  .cfm #body > #pageContent { order: 0; }
+  .cfm #body > #sidebar { order: 1; }
+  .cfm .cfm-toolbar { position: relative; }
+}
+@media (max-width: 470px) {
+  .cfm .cfm-hero { grid-template-columns: minmax(0,1fr); }
+  .cfm .cfm-hero-art { display: none; }
+  .cfm .cfm-hero .cfm-eyebrow { letter-spacing: .08em; }
+  .cfm #header .cfm-command-trigger kbd { display: none; }
+  .cfm .cfm-controls .cfm-open, .cfm .cfm-controls .cfm-close { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfm .cfm-command-trigger { transition: none; }
+}
+
+
+/* Final pass: clear affordances on both themes and high-contrast systems. */
+.cfm .cfm-hero-actions a:focus-visible, .cfm .cfm-command-trigger:focus-visible {
+  outline: 2px solid var(--ring) !important; outline-offset: 3px;
+}
+.cfm .cfm-toolbar [aria-current="true"] { font-weight: 720; border-color: var(--primary); }
+.cfm .cfm-toolbar .cfm-status { font-size: 12px; }
+.cfm .cfm-toolbar .cfm-label { font-size: 13px; }
+.cfm .cfm-controls .cfm-open { text-decoration: none; }
+.cfm #footer { font-size: 12px; }
+.cfm #header .cfm-brand { text-decoration: none; }
+.cfm .menu-box .cfm-site-search input:not([type=hidden]):not([type=image]):not([type=submit]) { background-color: var(--background); }
+@media (forced-colors: active) {
+  .cfm .cfm-hero-art { display: none; }
+  .cfm .cfm-toolbar [aria-current], .cfm .menu-list li.current a {
+    outline: 2px solid Highlight; outline-offset: -2px;
+  }
+  .cfm .cfm-hero-actions a { border-color: ButtonText; }
+}
+
+
+/* Keep the legacy search in an explicitly sized grid cell. Some Codeforces
+   layouts wrap the original form in a float that cannot be sized reliably. */
+.cfm .menu-box.cfm-nav-ready {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(124px,178px);
+  align-items: center; gap: 5px 10px; box-sizing: border-box; min-height: 44px;
+  height: auto !important; padding: 5px 8px !important; margin-bottom: 14px;
+}
+.cfm .cfm-nav-ready > .menu-list-container { min-width: 0; margin: 0 !important; }
+.cfm .cfm-nav-ready > .cfm-search-slot { align-self: center; min-width: 0; }
+.cfm .cfm-nav-ready .cfm-search-slot :is(.cfm-site-search,form) {
+  display: flex; align-items: center; position: static !important; float: none !important;
+  flex: none; box-sizing: border-box; width: 100% !important; height: 31px !important; min-height: 0;
+  margin: 0 !important; padding: 0 !important;
+}
+.cfm .cfm-nav-ready .cfm-search-slot input:is([type=text],[type=search],:not([type])) {
+  box-sizing: border-box; display: block; flex: 1; width: 100% !important; height: 30px !important; min-height: 0;
+  margin: 0 !important; padding: 4px 8px !important; border-radius: 7px; background-image: none !important;
+}
+.cfm:not([data-theme="dark"]) #header .cfm-brand img { mix-blend-mode: multiply; }
+.cfm .menu-box.cfm-nav-ready + .cfm-hero { margin-top: 0; }
+@media (max-width: 610px) {
+  .cfm .menu-box.cfm-nav-ready { grid-template-columns: minmax(0,1fr); }
+  .cfm .cfm-nav-ready > .cfm-search-slot { max-width: none; width: 100%; }
+}
+
+/* Contest workspace: document scroll only, with a persistent problem rail. */
+.cfm .cfm-contest-layout, .cfm .cfm-contest-shell {
+  display: grid; grid-template-columns: minmax(138px, 176px) minmax(0, 1fr);
+  grid-template-areas: "menu menu" "rail main" ". side";
+  gap: 0 16px; align-items: start;
+}
+.cfm .cfm-contest-layout > .menu-box { grid-area: menu; min-width: 0; }
+.cfm :is(.cfm-contest-layout,.cfm-contest-shell) > #pageContent {
+  grid-area: main; min-width: 0; width: auto; margin-inline: 0 !important;
+}
+.cfm .cfm-contest-layout > #sidebar {
+  grid-area: side; min-width: 0; width: auto !important; margin: 14px 0 0;
+}
+.cfm :is(.cfm-contest-layout,.cfm-contest-shell) > .cfm-toolbar {
+  grid-area: rail; position: sticky; top: 12px; min-width: 0;
+  display: grid; align-items: start; gap: 8px; padding: 10px;
+}
+.cfm .cfm-toolbar .cfm-links { display: grid; gap: 3px; min-width: 0; }
+.cfm .cfm-toolbar .cfm-chip {
+  display: grid; grid-template-columns: minmax(24px, 30px) minmax(0, 1fr); align-items: center;
+  gap: 5px; justify-content: start; padding: 4px 7px; text-align: left;
+  width: 100%; min-width: 0; border-color: transparent;
+  box-shadow: none; transition: none;
+}
+.cfm .cfm-chip-index { font: 650 12px/1.3 var(--cfm-mono); }
+.cfm .cfm-chip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.cfm .cfm-toolbar .cfm-status { margin: 0; }
+.cfm .cfm-toolbar .cfm-status:empty { display: none; }
+.cfm .cfm-toolbar .cfm-open { width: 100%; font-size: 12px; box-shadow: none; }
+.cfm .cfm-toolbar:has(.cfm-chip:nth-child(11)) .cfm-links {
+  grid-template-columns: repeat(auto-fit,minmax(30px,1fr));
+}
+.cfm .cfm-toolbar:has(.cfm-chip:nth-child(11)) .cfm-chip { display: flex; justify-content: center; }
+.cfm .cfm-toolbar:has(.cfm-chip:nth-child(11)) .cfm-chip-title { display: none; }
+.cfm .second-level-menu,
+.cfm .second-level-menu-list {
+  width: auto !important; min-width: 0; max-width: 100%; height: auto !important;
+  overflow: visible !important; box-sizing: border-box;
+}
+.cfm .second-level-menu-list {
+  display: flex !important; flex-wrap: wrap !important; justify-content: flex-start;
+  white-space: normal !important; margin: 0; padding: 0;
+}
+.cfm .second-level-menu-list > li:not(.backLava) { float: none; flex: none; margin: 0; }
+.cfm .second-level-menu-list .backLava,
+.cfm .menu-list .backLava { display: none !important; }
+.cfm .second-level-menu-list > li > a { white-space: nowrap; transition: none; }
+.cfm .cfm-reader { animation: none; transition: none; min-width: 0; }
+.cfm .cfm-reader-content { min-width: 0; }
+.cfm :is(.problem-statement,.cfm-statement) .sample-tests pre {
+  height: auto; max-height: none; overflow: auto hidden;
+}
+.cfm .cfm-statement .sample-test:has(> .input + .output) { min-width: 0; }
+@media (min-width: 1190px) {
+  .cfm .cfm-contest-layout:has(> #sidebar) {
+    grid-template-columns: 168px minmax(0, 1fr) minmax(176px, 220px);
+    grid-template-areas: "menu menu menu" "rail main side";
+  }
+  .cfm .cfm-contest-layout > #sidebar { margin: 0; }
+  .cfm-reading.cfm .cfm-contest-layout:has(> #sidebar) {
+    grid-template-areas: "menu menu menu" "rail main main";
+  }
+}
+@media (max-width: 720px) {
+  .cfm .cfm-contest-layout, .cfm .cfm-contest-shell {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "menu" "rail" "main" "side";
+  }
+  .cfm :is(.cfm-contest-layout,.cfm-contest-shell) > .cfm-toolbar {
+    position: static; grid-template-columns: minmax(0,1fr) auto; column-gap: 8px;
+  }
+  .cfm .cfm-toolbar .cfm-links { grid-column: 1/-1; grid-row: 2; display: flex; flex-wrap: wrap; }
+  .cfm .cfm-toolbar .cfm-chip { display: flex; width: auto; justify-content: center; }
+  .cfm .cfm-toolbar .cfm-chip-title { display: none; }
+  .cfm .cfm-toolbar .cfm-status { grid-column: 1/-1; }
+  .cfm .cfm-toolbar .cfm-open { grid-column: 2; grid-row: 1; }
+}
+@media (min-width: 721px) and (max-height: 480px) {
+  .cfm :is(.cfm-contest-layout,.cfm-contest-shell) > .cfm-toolbar { position: static; }
+}
+/* Scroll only when content really exceeds its available width. */
+@media (max-width: 800px) {
+  .cfm .menu-list-container { overflow: visible; }
+  .cfm .menu-list { height: auto !important; flex-wrap: wrap; white-space: normal; }
+}
 `;
 // END embedded Codeforces theme (generated)
+
+function cfModernRevealLocale() {
+  document.documentElement?.classList.remove("cfm-localizing");
+}
+
+function cfModernPrepareLocale() {
+  if (GM_getValue("localizationLanguage", "zh") !== "zh" || document.readyState !== "loading") return;
+  document.documentElement.classList.add("cfm-localizing");
+  GM_addStyle("html.cfm-localizing #page {visibility:hidden!important}");
+  // Fail open on unusual pages or missing dependencies; never leave the site blank.
+  setTimeout(cfModernRevealLocale, 450);
+}
 
 function cfModernStyle() {
   if (GM_getValue("cfModernStyle", true) === false) return;
@@ -22040,6 +23541,107 @@ function cfModernStyle() {
   GM_addStyle(cfModernThemeCSS);
 }
 
+
+
+
+function cfModernWorkspace() {
+  if (!document.documentElement.classList.contains("cfm")) return;
+  const header = document.getElementById("header");
+  const main = document.getElementById("pageContent");
+  const menu = document.querySelector(".menu-box");
+  if (!main || !menu) return;
+  const cn = String(OJBetter.localization.scriptLang ?? "").startsWith("zh");
+  const t = (zh, en) => cn ? zh : en;
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+  if (header) {
+    const logo = [...header.querySelectorAll("a > img")].find(img =>
+      /codeforces/i.test(img.alt + " " + (img.getAttribute("src") || "")) &&
+      !img.closest(".lang-chooser"));
+    logo?.closest("a")?.classList.add("cfm-brand");
+    for (const button of header.querySelectorAll(".OJBetter_setting")) {
+      button.textContent = t("界面设置","Settings");
+      button.setAttribute("aria-label", t("Codeforces Better 设置","Codeforces Better settings"));
+    }
+  }
+  // Keep the native search but place it in the same bar as the navigation.
+  const search = menu.querySelector("form");
+  const query = search?.querySelector("input[type=search],input[type=text],input:not([type])");
+  if (query) {
+    // Move the original form or its immediate native wrapper, not a copy.
+    // The form action, name/value pairs and bound listeners stay intact.
+    const layout = menu.querySelector(":scope > .menu-list-container");
+    const wrapper = search.closest(".search, .search-form, .search-box");
+    const item = wrapper && wrapper !== menu && !wrapper.contains(layout) ? wrapper : search;
+    item.classList.add("cfm-site-search");
+    if (layout && !item.closest(".cfm-search-slot")) {
+      const slot = el("div","cfm-search-slot");
+      item.before(slot);
+      slot.append(item);
+      if (slot.parentElement !== menu) menu.append(slot);
+      menu.classList.add("cfm-nav-ready");
+    }
+    if (!query.placeholder) query.placeholder = t("站内搜索","Search Codeforces");
+    if (!query.getAttribute("aria-label") && !query.labels?.length) {
+      query.setAttribute("aria-label", t("站内搜索","Search Codeforces"));
+    }
+  }
+  const route = location.pathname.replace(/\/+$/, "") || "/";
+  const kind = route === "/" ? "home" :
+    /\/problem\/[^/]+$/.test(route) || /\/problemset\/problem\//.test(route) ? "problem" :
+    route === "/problemset" ? "problemset" :
+    route === "/contests" || route === "/gyms" ? "contests" : "";
+  if (!kind) return;
+  document.documentElement.dataset.cfmSurface = kind;
+  if (kind === "problem" || main.querySelector(":scope > .cfm-section-heading")) return;
+
+  const knownLinks = new Map();
+  for (const link of menu.querySelectorAll("a[href]")) {
+    const url = new URL(link.href);
+    if (url.origin === location.origin && !url.search && !url.hash) knownLinks.set(url.pathname,url.href);
+  }
+  const heading = el("div","cfm-section-heading");
+  if (kind === "home" && knownLinks.has("/problemset") && knownLinks.has("/contests")) {
+    const hero = el("section","cfm-hero");
+    const content = el("div","cfm-hero-content");
+    const intro = el("p","cfm-eyebrow",t("CODEFORCES / 竞赛工作台","CODEFORCES / CONTEST WORKSPACE"));
+    const title = el("h1","",t("下一题，从这里开始。","Find your next problem."));
+    const desc = el("p","cfm-hero-summary",t("练习算法、查看比赛日程，或读一篇社区题解。","Practice algorithms, find upcoming rounds, and read what the community is solving."));
+    const actions = el("div","cfm-hero-actions");
+    for (const [href, name, cls] of [
+      ["/problemset", t("浏览题库","Explore problems"),"cfm-primary"],
+      ["/contests", t("查看比赛","Browse contests"),"cfm-secondary"],
+    ]) {
+      const link = el("a",cls,name);
+      link.href = knownLinks.get(href);
+      actions.append(link);
+    }
+    content.append(intro,title,desc,actions);
+    const art = el("div","cfm-hero-art");
+    art.setAttribute("aria-hidden","true");
+    for (let i = 1; i <= 3; i++) art.append(el("span","cfm-bar-"+i));
+    hero.append(content,art);
+    const sidebar = document.getElementById("sidebar");
+    const parent = main.parentElement;
+    const anchor = sidebar?.parentElement === parent &&
+      sidebar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING ? sidebar : main;
+    parent.insertBefore(hero,anchor);
+    heading.append(el("h2","",t("社区动态","Community feed")),el("span","",t("公告 · 题解 · 讨论","Announcements · Editorials · Discussion")));
+  } else if (kind === "problemset") {
+    heading.append(el("h1","",t("题库","Problemset")),el("span","",t("按标签和难度挑选下一题","Choose a problem by topic or difficulty")));
+  } else if (kind === "contests") {
+    heading.append(el("h1","",route === "/gyms" ? t("训练营","Gym") : t("比赛","Contests")),
+      el("span","",t("查看进行中、即将开始和已经结束的比赛","Browse live, upcoming, and past rounds")));
+  }
+  // Do not duplicate accessible names if the host already supplies a page title.
+  if (heading.children.length && (kind === "home" || !main.querySelector(":scope > h1, :scope > .caption, :scope > h2"))) {
+    main.prepend(heading);
+  }
+}
 
 function cfModernCommand() {
   if (!document.documentElement.classList.contains("cfm")) return;
@@ -22090,7 +23692,7 @@ function cfModernCommand() {
   function collect() {
     const options = new Map();
     for (const link of document.querySelectorAll(".cfm-toolbar .cfm-chip[href], .menu-box a[href], .second-level-menu a[href]")) {
-      const name = link.textContent.trim();
+      const name = (link.querySelector(".cfm-chip-index") ?? link).textContent.trim();
       const url = new URL(link.href, location.href);
       if (!name || url.origin !== location.origin || url.username || url.password || !allowed.test(url.pathname)) continue;
       if ([...url.searchParams.keys()].some(key => key !== "locale" && key !== "page")) continue;
@@ -22171,7 +23773,7 @@ function cfModernCommand() {
 }
 
 function cfModernContestRoute(url) {
-  const match = /^\/(contest|gym)\/(\d+)\/problem\/([A-Za-z0-9]+)\/?$/.exec(url.pathname);
+  const match = /^\/(contest|gym)\/(\d+)(?:\/problem\/([A-Za-z0-9]+))?\/?$/.exec(url.pathname);
   return match && { kind: match[1], contest: match[2], index: match[3] };
 }
 
@@ -22218,16 +23820,17 @@ function cfModernStatement(doc, source, url) {
 }
 
 function cfModernContestReader() {
-  if (GM_getValue("cfModernFast", true) === false || OJBetter.typeOfPage.is_mSite) return;
+  if (GM_getValue("cfModernFast", true) === false || /^m[0-9]/.test(location.hostname)) return;
   const base = new URL(location.href);
   const route = cfModernContestRoute(base);
   const main = document.querySelector("#pageContent");
   const statement = main?.querySelector(".problem-statement");
-  if (main?.querySelector(".cfm-toolbar")) return true;
-  if (!route || !statement) return;
+  if (main?.hasAttribute("data-cfm-contest")) return true;
+  const nativeList = main?.querySelector("table.problems");
+  if (!route || (route.index ? !statement : !nativeList)) return;
   GM_addStyle(cfModernReaderCSS);
 
-  const cn = OJBetter.localization.scriptLang?.startsWith("zh");
+  const cn = String(GM_getValue("scriptL10nLanguage", OJBetter.localization.scriptLang ?? "zh")).startsWith("zh");
   const l = (zh, en) => cn ? zh : en;
   const make = (tag, css, label) => {
     const el = document.createElement(tag);
@@ -22256,8 +23859,19 @@ function cfModernContestReader() {
   controls.append(heading, official, back);
   reader.append(controls, content);
   const menu = main.querySelector(":scope > .second-level-menu");
-  if (menu?.parentElement === main) menu.after(bar, reader);
-  else main.prepend(bar, reader);
+  const shell = make("div", "cfm-contest-shell");
+  const nativeBody = main.parentElement;
+  // Keep native direct children in place (their editors, navigation and listeners are still live).
+  if (nativeBody.id === "body") {
+    nativeBody.classList.add("cfm-contest-layout");
+    main.before(bar);
+  } else {
+    main.before(shell);
+    shell.append(bar, main);
+  }
+  if (menu?.parentElement === main) menu.after(reader);
+  else main.prepend(reader);
+  main.dataset.cfmContest = "";
 
   const cache = new Map();
   const targets = new Map();
@@ -22265,12 +23879,17 @@ function cfModernContestReader() {
   const perContest = "/" + route.kind + "/" + route.contest;
   const marker = "#cfm-problem-";
   const locale = base.searchParams.get("locale");
-  const budget = 8;
+  const inflight = new Map();
+  const queue = [];
+  const controller = new AbortController();
+  const ttl = 5 * 60 * 1000;
+  const parallel = 3;
+  const budget = 64;
+  let speculative = 0;
+  let warmPaused = false;
   let active = route.index;
+  let requested = route.index;
   let generation = 0;
-  let pending;
-  let warmTimer;
-  let warming;
   let scrollHome = 0;
 
 
@@ -22292,36 +23911,65 @@ function cfModernContestReader() {
       credentials: "same-origin", mode: "same-origin", redirect: "error",
       signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
     });
+    if ([403, 429, 503].includes(response.status)) {
+      warmPaused = true;
+      queue.length = 0;
+    }
     if (!response.ok || (response.url && new URL(response.url).href !== url.href) ||
       !/\btext\/html\b/i.test(response.headers.get("content-type") || "")) {
       throw new Error("Unexpected Codeforces response");
     }
-    return new DOMParser().parseFromString(await response.text(), "text/html");
+    const inert = document.createElement("template");
+    inert.innerHTML = await response.text();
+    return inert.content;
   }
 
-  async function load(url, signal) {
-    const now = Date.now();
+  function cached(url) {
     const entry = cache.get(url.href);
-    if (signal.aborted) throw signal.reason;
-    if (entry && now - entry.at < 60000) {
+    if (entry && Date.now() - entry.at < ttl) {
       cache.delete(url.href);
       cache.set(url.href, entry);
-      return entry.root.cloneNode(true);
+      return entry.root;
     }
-    const doc = await getDoc(url, signal);
-    const source = doc.querySelector("#pageContent .problem-statement");
-    const index = cfModernContestRoute(url).index;
-    // Require the destination to contain a statement whose displayed index matches.
-    if (!source?.querySelector(".header .title")?.textContent?.trimStart().startsWith(index + ".")) {
-      throw new Error("Unexpected statement or challenge page");
-    }
-    const root = cfModernStatement(document, source, url);
-    if (signal.aborted) throw signal.reason;
     cache.delete(url.href);
-    cache.set(url.href, { at: now, root });
-    while (cache.size > budget) cache.delete(cache.keys().next().value);
-    return root.cloneNode(true);
   }
+
+  function load(url) {
+    const entry = cached(url);
+    if (entry) return Promise.resolve(entry);
+    if (inflight.has(url.href)) return inflight.get(url.href);
+    const work = (async () => {
+      const doc = await getDoc(url, controller.signal);
+      const source = doc.querySelector("#pageContent .problem-statement");
+      const index = cfModernContestRoute(url).index;
+      if (!source?.querySelector(".header .title")?.textContent?.trimStart().startsWith(index + ".")) {
+        throw new Error("Unexpected statement or challenge page");
+      }
+      const root = cfModernStatement(document, source, url);
+      cache.set(url.href, {at: Date.now(), root});
+      while (cache.size > budget) cache.delete(cache.keys().next().value);
+      return root;
+    })().finally(() => inflight.delete(url.href));
+    inflight.set(url.href, work);
+    return work;
+  }
+
+  function warmAllowed() {
+    const connection = navigator.connection;
+    return !warmPaused && !controller.signal.aborted && navigator.onLine !== false &&
+      !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType) &&
+      !window.matchMedia?.("(prefers-reduced-data: reduce)")?.matches;
+  }
+
+  function pump() {
+    while (queue.length && speculative < parallel && warmAllowed()) {
+      const url = queue.shift();
+      if (cached(url) || inflight.has(url.href)) continue;
+      speculative++;
+      void load(url).catch(() => {}).finally(() => { speculative--; pump(); });
+    }
+  }
+  window.addEventListener("pagehide", event => { if (!event.persisted) controller.abort(); });
 
   function rememberScroll() {
     if (reader.hidden) scrollHome = window.scrollY;
@@ -22335,65 +23983,85 @@ function cfModernContestReader() {
   }
 
   async function show(index, record = true) {
-    const a = targets.get(index);
-    if (!a) return;
-    const id = ++generation;
-    rememberScroll();
-    pending?.abort();
-    clearTimeout(warmTimer);
-    const warm = warming?.href === a.href ? warming : undefined;
-    if (!warm) warming?.controller.abort();
-    pending = new AbortController();
-    const signal = pending.signal;
     const isHome = index === route.index;
-    const url = new URL(a.href);
+    const a = targets.get(index);
+    if (!isHome && !a) return;
+    const id = ++generation;
+    requested = index;
     if (record) {
       const stateURL = new URL(base);
       stateURL.hash = isHome ? "" : marker + index;
       if (stateURL.href !== location.href) history.pushState(null, "", stateURL);
     }
-    active = index;
-    writeActive();
-    setReading(!isHome);
     if (isHome) {
-      clearContent();
+      if (active !== index) {
+        rememberScroll();
+        active = index;
+        setReading(false);
+        clearContent();
+        window.scrollTo({ top:scrollHome, behavior:"instant" });
+      }
+      writeActive();
       status.textContent = "";
-      window.scrollTo(0, scrollHome);
-      a.focus({ preventScroll:true });
+      bar.removeAttribute("aria-busy");
+      if (document.activeElement === back) (a ?? listingLink).focus({preventScroll:true});
       return;
     }
 
-    official.href = url.href;
-    clearContent();
-    status.textContent = l("正在读取 " + index + "…", "Loading " + index + "…");
-    reader.setAttribute("aria-busy", "true");
-    heading.textContent = l(index + " · 题面速览", index + " · Statement preview");
-    window.scrollTo(0, focusedScroller.get(index) ?? Math.max(0, window.scrollY + bar.getBoundingClientRect().top - 12));
-    heading.focus({ preventScroll:true });
+    const url = new URL(a.href);
+    function commitView() {
+      if (active !== index) rememberScroll();
+      active = index;
+      writeActive();
+      official.href = url.href;
+      heading.textContent = l(index + " · 题面速览", index + " · Statement preview");
+      clearContent();
+      setReading(true);
+    }
+    const finishView = () => {
+      heading.focus({preventScroll:true});
+      const savedScroll = focusedScroller.get(index);
+      const rect = reader.getBoundingClientRect();
+      if (savedScroll != null || rect.top < 0 || rect.top > innerHeight * 0.8) {
+        const top = savedScroll ?? Math.max(0, window.scrollY + rect.top - 12);
+        window.scrollTo({top, behavior:"instant"});
+      }
+    };
     try {
-      if (warm) await warm.promise;
+      let saved = cached(url);
+      if (!saved) {
+        // Keep the old statement and its scroll position while waiting.
+        status.textContent = l("正在加载 " + index + "…", "Loading " + index + "…");
+        bar.setAttribute("aria-busy", "true");
+        saved = await load(url);
+      }
       if (id !== generation) return;
-      const root = await load(url, signal);
-      if (id !== generation) return;
+      const root = saved.cloneNode(true);
       addSampleCopy(root);
+      commitView();
       content.append(root);
       const mj = unsafeWindow.MathJax;
-      if (mj?.Hub) mj.Hub.Queue(["Typeset", mj.Hub, root]);
+      if (mj?.Hub) mj.Hub.Queue(() => {
+        if (root.isConnected) mj.Hub.Queue(["Typeset", mj.Hub, root]);
+      });
       else if (mj?.typesetPromise) Promise.resolve(mj.startup?.promise)
         .then(() => root.isConnected && mj.typesetPromise([root])).catch(console.debug);
-      status.textContent = l("当前速览：" + index, "Previewing " + index);
+      status.textContent = "";
+      finishView();
     } catch (_) {
       if (id !== generation) return;
-      status.textContent = l("无法快速加载 " + index, "Could not load " + index);
+      commitView();
+      status.textContent = l("未能加载 " + index, "Could not load " + index);
       const failure = make("p", "cfm-error",
-        l("原页面可能要求登录、验证或已更改结构。原题和草稿没有改动。请使用上方链接打开原页。",
-          "The site may require sign-in or verification, or its markup changed. Your original page and draft are intact. Use the full-page link above."));
+        l("未取得题面。原页和草稿没有改动，可以重试或打开本题原页。",
+          "The statement could not be loaded. Your original page and draft are intact. Retry or open the full problem."));
       const retry = make("button", "cfm-close", l("重试", "Retry"));
       retry.type = "button";
       retry.addEventListener("click", () => show(index, false));
       content.append(failure, retry);
+      finishView();
     } finally {
-      if (id === generation) reader.removeAttribute("aria-busy");
+      if (id === generation) bar.removeAttribute("aria-busy");
     }
   }
 
@@ -22418,77 +24086,82 @@ function cfModernContestReader() {
     }
   }
 
+  function handleClick(event, index) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+      event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (index !== active || requested !== active || status.textContent) void show(index);
+  }
+
   function addLink(index, url, title) {
     if (targets.has(index)) return;
-    const a = make("a", "cfm-chip", index);
+    const a = make("a", "cfm-chip");
+    a.append(make("span", "cfm-chip-index", index));
+    if (title) a.append(make("span", "cfm-chip-title", title));
     a.href = url.href;
-    a.title = title || index;
-    a.setAttribute("aria-label", title ? index + " · " + title : index);
+    a.title = title ? index + " · " + title : index;
+    a.setAttribute("aria-label", a.title);
     links.append(a);
     targets.set(index, a);
-    a.addEventListener("click", event => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
-        event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-        void show(index);
-    });
-    a.addEventListener("pointerenter", event => {
-      const connection = navigator.connection;
-      if (event.pointerType !== "mouse" || index === active || navigator.onLine === false ||
-        connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType) ||
-        window.matchMedia?.("(prefers-reduced-data: reduce)")?.matches) return;
-      clearTimeout(warmTimer);
-      const entry = cache.get(url.href);
-      if (entry && Date.now() - entry.at < 60000) return;
-      warmTimer = setTimeout(() => {
-        warming?.controller.abort();
-        const task = { href:url.href, controller:new AbortController() };
-        warming = task;
-        task.promise = load(url, task.controller.signal).catch(() => {}).finally(() => {
-          if (warming === task) warming = undefined;
-        });
-      }, 300);
-    });
-    a.addEventListener("pointerleave", () => clearTimeout(warmTimer));
+    a.addEventListener("click", event => handleClick(event, index));
+    if (index !== route.index && queue.length < budget) queue.push(url);
   }
 
   back.addEventListener("click", () => show(route.index));
   const sync = () => {
-    const index = location.hash.startsWith(marker) ? location.hash.slice(marker.length) : route.index;
-    if (targets.has(index) && index !== active) void show(index, false);
-    else if (!targets.has(index) && active !== route.index) void show(route.index, false);
+    const hashIndex = location.hash.startsWith(marker) ? location.hash.slice(marker.length) : undefined;
+    const index = targets.has(hashIndex) ? hashIndex : route.index;
+    if (index !== requested) void show(index, false);
   };
   window.addEventListener("popstate", sync);
   window.addEventListener("hashchange", sync);
   const list = new URL(perContest, base);
   if (locale) list.searchParams.set("locale", locale);
-  const listingLink = make("a", "cfm-open", l("题目列表", "Problem list"));
+  const listingLink = make("a", "cfm-open", l("题目总表", "All problems"));
   listingLink.href = list.href;
+  if (nativeList) listingLink.addEventListener("click", event => handleClick(event, route.index));
   bar.append(listingLink);
-  status.textContent = l("正在读取题目列表…", "Loading problem list…");
-  void getDoc(list, new AbortController().signal).then(doc => {
-    for (const link of doc.querySelectorAll(".problems td.id a[href]")) {
-      const url = new URL(link.getAttribute("href"), list);
+  function readList(doc) {
+    for (const row of doc.querySelectorAll("table.problems tr")) {
+      const anchor = row.querySelector("td.id a[href]");
+      if (!anchor) continue;
+      const url = new URL(anchor.getAttribute("href"), list);
       const item = cfModernContestRoute(url);
-      if (url.origin !== base.origin || !item || url.username || url.password ||
+      if (url.origin !== base.origin || !item?.index || url.username || url.password ||
         item.kind !== route.kind || item.contest !== route.contest) continue;
+      url.search = "";
       url.hash = "";
       if (locale) url.searchParams.set("locale", locale);
-      const name = link.closest("tr")?.cells[1]?.querySelector("a")?.textContent?.trim();
-      addLink(item.index, url, name);
+      const titleLink = row.cells[1]?.querySelector("a[href]");
+      addLink(item.index, url, (titleLink ?? row.cells[1]?.querySelector("a"))?.textContent?.trim());
+      if (doc === main) {
+        anchor.addEventListener("click", event => handleClick(event, item.index));
+        if (titleLink && new URL(titleLink.href).pathname === url.pathname && new URL(titleLink.href).origin === base.origin) {
+          titleLink.addEventListener("click", event => handleClick(event, item.index));
+        }
+      }
     }
-    addLink(route.index, new URL(base.pathname + base.search, base), "");
+    if (route.index && !targets.has(route.index)) {
+      addLink(route.index, new URL(base.pathname + base.search, base), "");
+    }
     writeActive();
     status.textContent = "";
     sync();
-  }).catch(() => {
-    status.textContent = l("列表暂不可用", "Problem list unavailable");
-  });
+    pump();
+  }
+  if (nativeList) readList(main);
+  else {
+    status.textContent = l("正在读取题目列表…", "Loading problem list…");
+    void getDoc(list, controller.signal).then(readList).catch(() => {
+      readList(document.createDocumentFragment());
+      status.textContent = l("列表暂不可用", "Problem list unavailable");
+    });
+  }
   return true;
 }
 const cfModernReaderCSS = `
   .cfm-reading #sidebar,
-  .cfm-reading #pageContent > :not(.cfm-toolbar,.cfm-reader) {display:none!important}
+  .cfm-reading #pageContent > :not(.second-level-menu,.cfm-reader) {display:none!important}
   .cfm-reading #pageContent {margin-right:0!important}
   .cfm-toolbar, .cfm-controls, .cfm-links {display:flex; flex-wrap:wrap; align-items:center; gap:8px}
   .cfm-toolbar, .cfm-controls {
@@ -22517,6 +24190,7 @@ const cfModernReaderCSS = `
   .cfm-statement .sample-tests {margin-top:1.5em}
   .cfm-statement .sample-tests .input, .cfm-statement .sample-tests .output {margin-bottom:1em}
   .cfm-reader[hidden] {display:none!important}
+  .cfm-toolbar[aria-busy="true"] .cfm-status {font-weight:600}
   .cfm-error {padding:12px; border-left:3px solid var(--foreground,#171717)}
 `;
 
@@ -22526,7 +24200,9 @@ function initOnDOMReady() {
   showAnnounce(); // 显示公告
   showWarnMessage(); // 显示警告消息
   initSettingsPanel(); // 加载设置按钮面板
-  localizeWebsite(); // 网站本地化替换
+  if (OJBetter.localization.websiteLang !== "zh") {
+    void localizeWebsite().catch(error => console.warn("Codeforces localization failed", error));
+  }
   addDependencyStyles(); // 添加一些依赖库的样式
   addI18nStyles(); // 添加包含i18n内容的样式
   if (OJBetter.basic.expandFoldingblocks) ExpandFoldingblocks(); // 折叠块展开
@@ -22554,6 +24230,7 @@ function initOnDOMReady() {
   ) {
     judgeStatusReplace(); // 评测结果替换
   }
+  cfModernWorkspace();
   cfModernCommand();
   if (!cfModernContestReader() && OJBetter.preference.showSameContestProblems && OJBetter.typeOfPage.is_problem) {
     ShowSameContestProblems();//显示同比赛题目列表
@@ -22620,6 +24297,7 @@ async function initializeSequentially(loadingMessage) {
  * 主方法
  */
 async function main() {
+  cfModernContestReader(); // Start warming as soon as the native contest DOM is available.
   await ensureJQueryIsLoaded(); // 等待jQuery加载
   const loadingMessage = new LoadingMessage();
   await loadRequiredFunctions(); // 加载必须的函数
@@ -22644,6 +24322,7 @@ async function main() {
 // ------------------------------
 // 脚本加载入口
 cfModernStyle();
+cfModernPrepareLocale();
 cfModernMenu();
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", main);
