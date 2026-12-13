@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codeforces Better! Modern (DawnMagnet)
 // @namespace    https://github.com/DawnMagnet/OJBetter
-// @version      1.88.1.7
+// @version      1.88.1.8
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -22180,6 +22180,29 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
   .cfm .problem-statement .sample-test > :not(.input,.output) { grid-column: 1 / -1; }
 }
 .cfm :is(.problem-statement,.cfm-statement) .section-title { font-size: 16px; margin: 1.1em 0 .35em; }
+
+
+/* Common table grammar: scan the row, not a grid of borders. */
+.cfm #pageContent .datatable { border-radius: 14px; background: var(--card); margin-bottom: 12px; }
+.cfm #pageContent .datatable table { font-size: 13px; }
+.cfm #pageContent .datatable :is(td,th) {
+  padding: 9px 12px; border-inline: 0 !important; border-bottom: 1px solid var(--border) !important;
+}
+.cfm #pageContent .datatable tr:last-child td { border-bottom: 0 !important; }
+.cfm #pageContent .datatable th {
+  background: var(--muted) !important; color: var(--muted-foreground); font-size: 12px;
+  font-weight: 700; white-space: nowrap; letter-spacing: .01em;
+}
+.cfm #pageContent .datatable .problems td.id { font: 650 12px/1.4 var(--cfm-mono); white-space: nowrap; }
+.cfm #pageContent .datatable .problems td.id a { font-weight: 700; text-decoration: none; }
+.cfm #pageContent .datatable .problems td:nth-child(2) a { font-weight: 600; }
+.cfm #pageContent .datatable :is(.problems,.standings,.status-frame-datatable) { font-variant-numeric: tabular-nums; }
+.cfm #pageContent .datatable tr:hover > td:not([style],[class*="accepted"],[class*="rejected"],[class*="rank"]) {
+  box-shadow: none; background-color: var(--accent);
+}
+.cfm .pagination { margin-block: 14px; }
+.cfm .pagination :is(a,span.active) { min-width: 30px; min-height: 30px; padding-inline: 5px; }
+.cfm :is(.verdict-accepted,.verdict-rejected,.verdict-failed,.verdict-challenged,.verdict-waiting) { white-space: nowrap; }
 `;
 // END embedded Codeforces theme (generated)
 
