@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codeforces Better! Modern (DawnMagnet)
 // @namespace    https://github.com/DawnMagnet/OJBetter
-// @version      1.88.1.9
+// @version      1.88.1.10
 // @author       北极小狐
 // @match        *://*.codeforces.com/*
 // @match        *://*.codeforc.es/*
@@ -22219,6 +22219,24 @@ html.cfm body { background: var(--canvas) !important; font: 14px/1.5 var(--cfm-f
 .cfm #sidebar .sidebox :is(.left,.right) { border-color: var(--sidebar-border); }
 .cfm #sidebar .sidebox a:not([class*="user-"],[class*="rated-user"]) { text-decoration: none; }
 .cfm #sidebar .sidebox a:hover { text-decoration: underline; }
+
+
+/* Form polish without recreating native Codeforces inputs or submit handlers. */
+.cfm #page :is(input[type="text"],input[type="search"],input[type="number"],select):not(.monaco-editor *, .ace_editor *) {
+  min-height: 34px; border-radius: 8px; line-height: 1.4;
+}
+.cfm #page input[type="file"]::file-selector-button {
+  min-height: 30px; padding: 3px 9px; margin-inline-end: 8px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--card); color: var(--foreground); font: 550 13px var(--cfm-font);
+}
+.cfm :is(.OJBetter_setting_menu,.OJBetter_modal,.cfm-command) { border-radius: 15px; }
+.cfm .OJBetter_setting_sidebar a, .cfm .OJBetter_setting_menu .OJBetter_setting_list { font-size: 13px; }
+.cfm .cfm-command form { padding: 14px 16px; }
+.cfm .cfm-command-list a { border: 1px solid transparent; min-height: 34px; font-size: 14px; }
+.cfm .cfm-command-list a:focus-visible { outline-offset: -2px; }
+.cfm .cfm-command-footer { justify-content: space-between; }
+.cfm .cfm-command-trigger { transition: border-color 120ms ease, background-color 120ms ease; }
+.cfm .cfm-command-trigger:hover { border-color: var(--ring); }
 `;
 // END embedded Codeforces theme (generated)
 
